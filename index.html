@@ -109,8 +109,15 @@
       .tu .s { font-size: 21px; color: #6b7785; margin-top: 2px; }
       .tu .m { font-size: 20px; color: #6b7785; margin-top: auto; line-height: 1.25; }
       .av { grid-column: 4; grid-row: 3; gap: 6px; }
-      .av .lista { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; overflow: hidden; }
-      .aviso { font-size: 22px; padding: 5px 10px; border-radius: 10px; background: #fff3cd; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      .av .lista { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+      /* Sin límite de líneas: el aviso se ve entero; la letra se ajusta
+         a cuánto texto haya, como en Comidas, para que quepa. */
+      .aviso { font-size: 22px; padding: 5px 10px; border-radius: 10px; background: #fff3cd; line-height: 1.25; overflow-wrap: break-word; }
+      .av.d-m .aviso { font-size: 18.5px; line-height: 1.22; }
+      .av.d-s .aviso { font-size: 16.5px; line-height: 1.2; }
+      .av.d-xs .aviso { font-size: 15px; line-height: 1.18; }
+      .av.d-m .adm .lines { font-size: 15px; }
+      .av.d-s .adm .lines, .av.d-xs .adm .lines { font-size: 14px; }
       /* Administración va al pie de Avisos, para dar su espacio a Comidas */
       .adm { margin-top: auto; padding-top: 8px; border-top: 1px solid #eef1f5; }
       .adm .h { font-size: 13px; letter-spacing: 1.5px; }
@@ -145,7 +152,7 @@
         .mi .d { font-size: 28px; white-space: normal; }
         .ep .cel { font-size: 26px; } .ep .meta { font-size: 18px; } .ep .nt { font-size: 19px; }
         .tu .n { font-size: 36px; }
-        .aviso { font-size: 19px; } .adm .lines { font-size: 16px; }
+        .board .av .aviso { font-size: 19px; line-height: 1.3; } .board .av .adm .lines { font-size: 16px; }
         .board footer { gap: 8px 16px; font-size: 16px; padding: 6px 0 calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
         .status { position: static; grid-column: auto; justify-self: start; }
       }
@@ -179,7 +186,8 @@
       [data-hatch-target="tv"] .com-day .daylabel { font-size: 14px; padding-bottom: 4px; margin-bottom: 4px; }
       [data-hatch-target="tv"] .board .com .meal { font-size: 12px; line-height: 1.3; }
       [data-hatch-target="tv"] .com-day .meals { gap: 5px; }
-      [data-hatch-target="tv"] .aviso { font-size: 15px; padding: 4px 8px; }
+      [data-hatch-target="tv"] .av .aviso { font-size: 14px; line-height: 1.2; padding: 4px 8px; }
+      [data-hatch-target="tv"] .av .adm .lines { font-size: 13px; }
       [data-hatch-target="tv"] .adm { padding-top: 6px; }
       [data-hatch-target="tv"] .adm .h { font-size: 11px; }
       [data-hatch-target="tv"] .adm .lines { font-size: 13px; }
@@ -284,7 +292,7 @@
         <div class="m" id="tu-m"></div>
       </div>
 
-      <div class="t av">
+      <div class="t av" id="av-tile">
         <div class="h">Avisos</div>
         <div class="lista" id="av-lista"></div>
         <div class="adm">
@@ -726,9 +734,9 @@
         return dow !== undefined ? "Horario de " + DIAS[dow] : tipo;
       }
       /* Excepción de horario de domingo vigente ese día, si la hay.
-         Con horario de domingo la administración no pasa a limpieza,
-         así que en todo el rango (p. ej. 28 dic 2026-3 ene 2027) no se
-         muestra la limpieza ningún día y se avisa en la tarjeta Avisos. */
+         Con horario de domingo la administración no pasa a limpieza:
+         se avisa en la tarjeta Avisos, pero el horario ordinario de la
+         casa (incluida la limpieza) se sigue mostrando como siempre. */
       function excepcionDomingo(ymd) {
         var exc = excepcionEn(ymd);
         return excepcionDow(exc) === 0 ? exc : null;
@@ -758,19 +766,17 @@
         });
         return items.sort(function (a, b) { return a.minutos - b.minutos; });
       }
-      /* Administración: la ropa sigue el día real; la limpieza también,
-         salvo con horario de domingo, cuando no pasa ningún día. */
+      /* Administración: horario ordinario de la casa, tal cual viene en
+         la hoja, también en semana de horario de domingo. */
       function administracionHoy(now) {
         var hoy = now.date.getDay();
         var man = addDays(now.date, 1).getDay();
-        var sinLimpieza = !!excepcionDomingo(now.ymd);
         var lines = [];
         tab("Horario").forEach(function (r) {
           var act = r.actividad || "";
           if (!/^(limpieza|administraci)/i.test(sinAcentos(act))) return;
           var dias = diasSet(r.dias);
           var esLimpieza = /^limpieza/i.test(sinAcentos(act));
-          if (esLimpieza && sinLimpieza) return;
           var hora = r.inicio ? " " + horaCorta(r.inicio) + (r.fin ? "–" + horaCorta(r.fin) : "") : "";
           if (dias[hoy]) {
             if (esLimpieza) {
@@ -1028,18 +1034,23 @@
         if (excDom && !avisos.some(function (r) { return sinAcentos(r.aviso).indexOf("limpieza") >= 0; })) {
           var desdeExc = parseYMD(excDom.desde), hastaExc = parseYMD(excDom.hasta) || desdeExc;
           var variosDias = desdeExc && hastaExc && hastaExc > desdeExc;
-          var notasExc = "Por horario de domingo" + (variosDias ? " toda la semana" : "");
-          if (variosDias) {
-            notasExc += ", hasta el " + Number(hastaExc.slice(8, 10)) + " de " + MESES[Number(hastaExc.slice(5, 7)) - 1];
-          }
           avisos.push({
-            aviso: "La administración no pasará a limpieza" + (variosDias ? " ningún día" : " hoy"),
-            notas: notasExc
+            aviso: variosDias ? "En esta semana no pasará limpieza" : "Hoy no pasará limpieza",
+            notas: variosDias
+              ? "hasta el " + Number(hastaExc.slice(8, 10)) + " de " + MESES[Number(hastaExc.slice(5, 7)) - 1]
+              : ""
           });
         }
+        var avisoChars = 0;
         avisos.forEach(function (r) {
-          lista.appendChild(div("aviso", r.aviso + (r.notas ? " · " + r.notas : "")));
+          var texto = r.aviso + (r.notas ? " · " + r.notas : "");
+          avisoChars += texto.length;
+          lista.appendChild(div("aviso", texto));
         });
+        /* Letra según cuánto texto haya, para que ningún aviso se corte */
+        $("av-tile").className = "t av" + (avisoChars <= 70 ? ""
+          : avisoChars <= 120 ? " d-m"
+          : avisoChars <= 190 ? " d-s" : " d-xs");
         if (!lista.childNodes.length) {
           lista.appendChild(div("vacio", cargando
             ? (sheetError ? "Sin conexión" : "Cargando…")
