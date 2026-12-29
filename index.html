@@ -121,7 +121,7 @@
       /* Administración va al pie de Avisos, para dar su espacio a Comidas */
       .adm { margin-top: auto; padding-top: 8px; border-top: 1px solid #eef1f5; }
       .adm .h { font-size: 13px; letter-spacing: 1.5px; }
-      .adm .lines { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 17px; line-height: 1.3; margin-top: 2px; overflow: hidden; }
+      .adm .lines { display: flex; flex-direction: column; gap: 2px; font-size: 17px; line-height: 1.3; margin-top: 2px; overflow-wrap: break-word; }
       .vacio { font-size: 20px; color: #9aa5b1; margin-top: 6px; }
       .res { grid-column: 1 / span 4; flex-direction: row; align-items: center; gap: 18px; padding: 10px 20px; }
       .res .h { flex: none; }
@@ -767,11 +767,18 @@
         return items.sort(function (a, b) { return a.minutos - b.minutos; });
       }
       /* Administración: horario ordinario de la casa, tal cual viene en
-         la hoja, también en semana de horario de domingo. */
+         la hoja, también en semana de horario de domingo. La limpieza
+         de hoy se muestra todo el día, aunque ya haya pasado su hora:
+         es el horario ordinario, no un pendiente que desaparece (antes
+         a media tarde solo quedaba «recibe ropa»). Las zonas de limpieza
+         del día van agrupadas en una sola línea para que quepan junto
+         a los avisos sin cortarse. */
       function administracionHoy(now) {
         var hoy = now.date.getDay();
         var man = addDays(now.date, 1).getDay();
         var lines = [];
+        var limpieza = [];
+        var limpiezaAt = -1;
         tab("Horario").forEach(function (r) {
           var act = r.actividad || "";
           if (!/^(limpieza|administraci)/i.test(sinAcentos(act))) return;
@@ -780,8 +787,12 @@
           var hora = r.inicio ? " " + horaCorta(r.inicio) + (r.fin ? "–" + horaCorta(r.fin) : "") : "";
           if (dias[hoy]) {
             if (esLimpieza) {
-              var fin = r.fin ? mins(r.fin) : 24 * 60;
-              if (now.minutes < fin) lines.push("🧹 " + act + hora);
+              if (limpiezaAt < 0) { limpiezaAt = lines.length; lines.push(""); }
+              var zona = act
+                .replace(/^limpieza de la administración:\s*/i, "")
+                .replace(/^limpieza:\s*/i, "")
+                .replace(/^zona de habitaciones$/i, "habitaciones");
+              limpieza.push(zona + hora);
             } else {
               lines.push("🧺 " + act);
             }
@@ -789,6 +800,7 @@
             lines.push("🧺 Mañana: " + act.charAt(0).toLowerCase() + act.slice(1));
           }
         });
+        if (limpiezaAt >= 0) lines[limpiezaAt] = "🧹 Limpieza: " + limpieza.join(" · ");
         return lines;
       }
       function turnoDelDia(dia) {
@@ -1047,10 +1059,13 @@
           avisoChars += texto.length;
           lista.appendChild(div("aviso", texto));
         });
-        /* Letra según cuánto texto haya, para que ningún aviso se corte */
-        $("av-tile").className = "t av" + (avisoChars <= 70 ? ""
-          : avisoChars <= 120 ? " d-m"
-          : avisoChars <= 190 ? " d-s" : " d-xs");
+        /* Letra según cuánto texto haya entre avisos y administración
+           (la limpieza de hoy ya va siempre), para que nada se corte */
+        var admChars = adminLines.join(" ").length;
+        var avChars = avisoChars + admChars;
+        $("av-tile").className = "t av" + (avChars <= 110 ? ""
+          : avChars <= 180 ? " d-m"
+          : avChars <= 260 ? " d-s" : " d-xs");
         if (!lista.childNodes.length) {
           lista.appendChild(div("vacio", cargando
             ? (sheetError ? "Sin conexión" : "Cargando…")
