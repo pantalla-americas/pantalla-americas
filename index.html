@@ -725,6 +725,14 @@
         var dow = excepcionDow(exc);
         return dow !== undefined ? "Horario de " + DIAS[dow] : tipo;
       }
+      /* Excepción de horario de domingo vigente ese día, si la hay.
+         Con horario de domingo la administración no pasa a limpieza,
+         así que en todo el rango (p. ej. 28 dic 2026-3 ene 2027) no se
+         muestra la limpieza ningún día y se avisa en la tarjeta Avisos. */
+      function excepcionDomingo(ymd) {
+        var exc = excepcionEn(ymd);
+        return excepcionDow(exc) === 0 ? exc : null;
+      }
       /* Horario de un día, con la excepción parcial de Mau: en los días de
          «Horario de domingo (solo mañana)» solo Oración, Misa y Desayuno van
          como domingo; lo demás sigue el día real, sin Círculo ni Confesiones
@@ -750,16 +758,19 @@
         });
         return items.sort(function (a, b) { return a.minutos - b.minutos; });
       }
-      /* Administración: limpieza y ropa siguen siempre el día real. */
+      /* Administración: la ropa sigue el día real; la limpieza también,
+         salvo con horario de domingo, cuando no pasa ningún día. */
       function administracionHoy(now) {
         var hoy = now.date.getDay();
         var man = addDays(now.date, 1).getDay();
+        var sinLimpieza = !!excepcionDomingo(now.ymd);
         var lines = [];
         tab("Horario").forEach(function (r) {
           var act = r.actividad || "";
           if (!/^(limpieza|administraci)/i.test(sinAcentos(act))) return;
           var dias = diasSet(r.dias);
           var esLimpieza = /^limpieza/i.test(sinAcentos(act));
+          if (esLimpieza && sinLimpieza) return;
           var hora = r.inicio ? " " + horaCorta(r.inicio) + (r.fin ? "–" + horaCorta(r.fin) : "") : "";
           if (dias[hoy]) {
             if (esLimpieza) {
@@ -1005,10 +1016,27 @@
           adm.appendChild(nada);
         }
 
-        /* Avisos de hoy (las comidas van en su propia tarjeta) */
+        /* Avisos de hoy (las comidas van en su propia tarjeta). Con horario
+           de domingo se añade el aviso de que la administración no pasará
+           a limpieza, para que se vea todo el rango y no solo el día en
+           que quedó anotado en la hoja; si la hoja ya lo trae hoy, no se
+           duplica. */
         var lista = $("av-lista");
         clear(lista);
         var avisos = tab("Avisos").filter(function (r) { return r.aviso && parseYMD(r.fecha) === now.ymd; });
+        var excDom = data ? excepcionDomingo(now.ymd) : null;
+        if (excDom && !avisos.some(function (r) { return sinAcentos(r.aviso).indexOf("limpieza") >= 0; })) {
+          var desdeExc = parseYMD(excDom.desde), hastaExc = parseYMD(excDom.hasta) || desdeExc;
+          var variosDias = desdeExc && hastaExc && hastaExc > desdeExc;
+          var notasExc = "Por horario de domingo" + (variosDias ? " toda la semana" : "");
+          if (variosDias) {
+            notasExc += ", hasta el " + Number(hastaExc.slice(8, 10)) + " de " + MESES[Number(hastaExc.slice(5, 7)) - 1];
+          }
+          avisos.push({
+            aviso: "La administración no pasará a limpieza" + (variosDias ? " ningún día" : " hoy"),
+            notas: notasExc
+          });
+        }
         avisos.forEach(function (r) {
           lista.appendChild(div("aviso", r.aviso + (r.notas ? " · " + r.notas : "")));
         });
