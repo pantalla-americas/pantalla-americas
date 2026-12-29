@@ -1,0 +1,1159 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <script id="hatch-space-target">
+    (() => {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const root = document.documentElement;
+      const target = params.get("hatch_target");
+      if (target === "tv" || target === "charm" || target === "display_glasses") root.dataset.hatchTarget = target;
+      const widget = params.get("hatch_view") === "widget";
+      root.dataset.hatchView = widget ? "widget" : "app";
+      if (widget) {
+        root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+        root.dataset.hatchInstance = params.get("hatch_instance") || "";
+        const sizes = ["small", "medium", "large", "watch", "watch_round"];
+        root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+        const style = document.createElement("style");
+        style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+        document.head.prepend(style);
+      }
+    })();
+  </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <!-- Para guardarla en la pantalla de inicio con su nombre, no como «Muse» -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Américas" />
+    <meta name="application-name" content="Pantalla Américas" />
+    <meta name="theme-color" content="#1d2733" />
+    <link rel="icon" href="data:," />
+    <title>Pantalla Américas</title>
+    <style>
+      /* Pantalla Américas — versión tipo Pedro: los datos viven en la hoja de
+         Google de Américas y esta página los lee en vivo cada 60 segundos.
+         Sin editor: para cambiar algo se edita la hoja. */
+      * { box-sizing: border-box; }
+      html, body { margin: 0; background: #e9edf2; }
+      button { min-height: 2rem; font-family: inherit; }
+      [hidden] { display: none !important; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      .board {
+        font-family: "DejaVu Sans", "Noto Sans", "Noto Sans CJK JP", Arial, sans-serif;
+        background: #e9edf2;
+        color: #1d2733;
+        padding: 18px;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        grid-template-rows: 112px 1fr auto auto auto;
+        gap: 12px;
+        position: relative;
+        height: 100dvh;
+        overflow: hidden;
+      }
+      .t { background: #fff; border-radius: 22px; padding: 14px 20px; box-shadow: 0 3px 10px #0001; display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+      .h { font-size: 17px; font-weight: 700; color: #6b7785; text-transform: uppercase; letter-spacing: 2px; white-space: nowrap; }
+      .clk { grid-column: 1 / span 2; grid-row: 1; background: #1d2733; color: #fff; flex-direction: row; justify-content: space-between; align-items: center; }
+      .clk .fe { font-size: 26px; line-height: 1.3; min-width: 0; }
+      .clk .fe small { display: block; font-size: 17px; color: #9fb0c2; margin-top: 4px; white-space: nowrap; }
+      .clk .fe small .exc { color: #ffd54f; font-weight: 700; }
+      .clk b { font-size: 80px; line-height: 1; font-weight: 700; }
+      .wx { grid-column: 3 / span 2; grid-row: 1; background: linear-gradient(135deg, #4fa3e0, #7cc4f0); color: #fff; flex-direction: row; align-items: center; gap: 20px; position: relative; }
+      .wx .ico { font-size: 56px; line-height: 1; }
+      .wx b { font-size: 64px; line-height: 1; }
+      .wx .d { font-size: 22px; line-height: 1.5; white-space: nowrap; }
+      .wx .lugar { font-size: 15px; opacity: .85; }
+      .mi { grid-column: 1 / span 2; grid-row: 2 / span 2; color: #fff; gap: 6px; }
+      .mi.si { background: #2e7d32; } .mi.no { background: #c62828; } .mi.na { background: #607080; }
+      .mi .dia { align-self: flex-start; font-size: 21px; font-weight: 800; letter-spacing: 2px; padding: 4px 16px; border-radius: 999px; text-transform: uppercase; background: #ffd54f; color: #3a2a00; }
+      .mi .y { font-size: 56px; font-weight: 800; line-height: 1.05; margin-top: 4px; white-space: nowrap; }
+      .mi .d { font-size: 40px; font-weight: 700; white-space: nowrap; }
+      .mi .d span { font-weight: 400; opacity: .85; }
+      .bn { font-size: 34px; font-weight: 700; align-self: flex-start; background: #ffffff26; border-radius: 12px; padding: 4px 14px; margin-top: 4px; }
+      .bn.hoy { align-self: stretch; margin: 0 0 10px; font-size: 26px; }
+      .sac { font-size: 28px; opacity: .92; margin-top: -4px; }
+      .na { font-size: 22px; opacity: .9; }
+      .ep { margin-top: auto; background: #ffffff22; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+      .ep.fiesta { background: #ffffff; color: #1d2733; box-shadow: 0 0 0 4px #ffd54f; }
+      .ep .cel { font-size: 36px; font-weight: 700; line-height: 1.15; }
+      .ep .meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 25px; }
+      .dot { display: inline-block; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #0003; vertical-align: middle; margin-right: 6px; }
+      .pill { border-radius: 999px; padding: 3px 12px; font-weight: 700; background: #ffffff33; white-space: nowrap; }
+      .ep.fiesta .pill { background: #eef1f5; }
+      .pill.fa { background: #ffd54f !important; color: #3d2c00; }
+      .pill.rk { background: #1d2733 !important; color: #ffd54f; }
+      .ep .nt { font-size: 25px; line-height: 1.25; opacity: .95; }
+      /* Comidas ocupa el lugar de Visitantes, ampliada a la mitad derecha
+         para que quepan hoy y mañana con los nombres de cada comida. */
+      .com { grid-column: 3 / span 2; grid-row: 2; gap: 8px; }
+      .com-days { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; flex: 1; min-height: 0; }
+      .com-day { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+      .com-day .daylabel { font-size: 19px; font-weight: 800; padding-bottom: 6px; border-bottom: 3px solid #a5d6a7; margin-bottom: 6px; white-space: nowrap; }
+      .com-day .meals { display: flex; flex-direction: column; justify-content: space-evenly; flex: 1; gap: 8px; min-height: 0; overflow: hidden; }
+      .meal { font-size: 17px; line-height: 1.35; color: #37424e; overflow-wrap: break-word; }
+      .meal b { color: #1d2733; }
+      .meal .meta { color: #6b7785; font-weight: 600; white-space: nowrap; }
+      .meal .sinnombres { color: #9aa5b1; }
+      /* La letra se ajusta a cuántos nombres haya, para que no se corte nada */
+      .com.d-xl .meal { font-size: 19px; }
+      .com.d-l .meal { font-size: 17.5px; }
+      .com.d-m .meal { font-size: 16px; }
+      .com.d-s .meal { font-size: 14.5px; }
+      .com.d-xs .meal { font-size: 13.5px; }
+      .com.d-xs .daylabel { font-size: 17px; }
+      .tu { grid-column: 3; grid-row: 3; }
+      .tu .n { font-size: 38px; font-weight: 700; margin-top: 4px; line-height: 1.1; }
+      .tu .s { font-size: 21px; color: #6b7785; margin-top: 2px; }
+      .tu .m { font-size: 20px; color: #6b7785; margin-top: auto; line-height: 1.25; }
+      .av { grid-column: 4; grid-row: 3; gap: 6px; }
+      .av .lista { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+      /* Sin límite de líneas: el aviso se ve entero; la letra se ajusta
+         a cuánto texto haya, como en Comidas, para que quepa. */
+      .aviso { font-size: 22px; padding: 5px 10px; border-radius: 10px; background: #fff3cd; line-height: 1.25; overflow-wrap: break-word; }
+      .av.d-m .aviso { font-size: 18.5px; line-height: 1.22; }
+      .av.d-s .aviso { font-size: 16.5px; line-height: 1.2; }
+      .av.d-xs .aviso { font-size: 15px; line-height: 1.18; }
+      .av.d-m .adm .lines { font-size: 15px; }
+      .av.d-s .adm .lines, .av.d-xs .adm .lines { font-size: 14px; }
+      /* Administración va al pie de Avisos, para dar su espacio a Comidas */
+      .adm { margin-top: auto; padding-top: 8px; border-top: 1px solid #eef1f5; }
+      .adm .h { font-size: 13px; letter-spacing: 1.5px; }
+      .adm .lines { display: flex; flex-direction: column; gap: 2px; font-size: 17px; line-height: 1.3; margin-top: 2px; overflow-wrap: break-word; }
+      .vacio { font-size: 20px; color: #9aa5b1; margin-top: 6px; }
+      .res { grid-column: 1 / span 4; flex-direction: row; align-items: center; gap: 18px; padding: 10px 20px; }
+      .res .h { flex: none; }
+      .res .names { font-size: 22px; line-height: 1.35; display: flex; flex-wrap: wrap; gap: 2px 8px; }
+      .res .names span { white-space: nowrap; }
+      .board footer { grid-column: 1 / span 4; font-size: 18px; color: #6b7785; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 22px; line-height: 1.3; text-align: center; padding: 2px 20px; min-height: 40px; }
+      .board footer span { white-space: nowrap; }
+      .board footer .on { color: #1d2733; font-weight: 700; }
+      .board footer .cu { color: #8a5a00; white-space: normal; }
+      .status { position: absolute; left: 18px; bottom: 6px; z-index: 6; background: #c62828; color: #fff; font-size: 15px; font-weight: 700; border-radius: 999px; padding: 6px 14px; box-shadow: 0 3px 10px #0003; }
+      .recbtn { position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; min-height: 36px; border-radius: 50%; border: 0; background: #ffffff40; color: #fff; font-size: 20px; line-height: 1; padding: 0; cursor: pointer; }
+      .recbtn:focus-visible { outline: 4px solid #ffd54f; outline-offset: 2px; background: #1565c0; }
+      .recbtn:active { background: #ffffff70; }
+
+      @media (max-width: 820px) {
+        .board { height: auto; min-height: 100dvh; overflow: visible; grid-template-columns: 1fr; grid-template-rows: none; padding: 12px; gap: 12px; }
+        .clk, .wx, .mi, .com, .tu, .av, .res, .board footer { grid-column: auto; grid-row: auto; }
+        .com-days { grid-template-columns: 1fr; gap: 0; }
+        .com-day .meals { justify-content: flex-start; overflow: visible; }
+        .com-day + .com-day { margin-top: 14px; padding-top: 12px; border-top: 1px solid #eef1f5; }
+        .board .com .meal { font-size: 16.5px; }
+        .com-day .daylabel { font-size: 18px; }
+        .res { flex-direction: column; align-items: flex-start; gap: 4px; }
+        .res .names { font-size: 19px; }
+        .clk b { font-size: 60px; } .clk .fe { font-size: 20px; } .clk .fe small { white-space: normal; }
+        .wx .ico { font-size: 44px; } .wx b { font-size: 50px; } .wx .d { font-size: 17px; white-space: normal; }
+        .mi .y { font-size: 44px; white-space: normal; } .bn { font-size: 24px; } .sac { font-size: 22px; }
+        .mi .d { font-size: 28px; white-space: normal; }
+        .ep .cel { font-size: 26px; } .ep .meta { font-size: 18px; } .ep .nt { font-size: 19px; }
+        .tu .n { font-size: 36px; }
+        .board .av .aviso { font-size: 19px; line-height: 1.3; } .board .av .adm .lines { font-size: 16px; }
+        .board footer { gap: 8px 16px; font-size: 16px; padding: 6px 0 calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+        .status { position: static; grid-column: auto; justify-self: start; }
+      }
+
+      /* TV: 960x540, sin scroll, dentro del overscan */
+      [data-hatch-target="tv"] .board { padding: 27px 48px; grid-template-rows: 72px 1fr auto auto auto; gap: 8px; }
+      [data-hatch-target="tv"] .res { padding: 6px 16px; gap: 12px; }
+      [data-hatch-target="tv"] .res .h { font-size: 12px; }
+      [data-hatch-target="tv"] .res .names { font-size: 15px; line-height: 1.3; }
+      [data-hatch-target="tv"] .clk b { font-size: 44px; }
+      [data-hatch-target="tv"] .clk .fe { font-size: 19px; }
+      [data-hatch-target="tv"] .clk .fe small { font-size: 12px; }
+      [data-hatch-target="tv"] .wx b { font-size: 46px; }
+      [data-hatch-target="tv"] .wx .ico { font-size: 40px; }
+      [data-hatch-target="tv"] .wx .d { font-size: 16px; }
+      [data-hatch-target="tv"] .mi .y { font-size: 32px; }
+      [data-hatch-target="tv"] .mi .d { font-size: 26px; }
+      [data-hatch-target="tv"] .bn { font-size: 22px; }
+      [data-hatch-target="tv"] .bn.hoy { font-size: 19px; }
+      [data-hatch-target="tv"] .sac { font-size: 19px; }
+      [data-hatch-target="tv"] .ep .cel { font-size: 23px; }
+      [data-hatch-target="tv"] .ep .meta, [data-hatch-target="tv"] .ep .nt { font-size: 16px; }
+      [data-hatch-target="tv"] .tu { padding: 10px 16px; }
+      [data-hatch-target="tv"] .tu .h { font-size: 13px; line-height: 16px; }
+      [data-hatch-target="tv"] .tu .n { font-size: 24px; margin-top: 2px; }
+      [data-hatch-target="tv"] .tu .s { font-size: 15px; line-height: 19px; }
+      [data-hatch-target="tv"] .tu .m { font-size: 14px; line-height: 18px; }
+      [data-hatch-target="tv"] .com, [data-hatch-target="tv"] .av { padding: 10px 16px; }
+      [data-hatch-target="tv"] .com .h, [data-hatch-target="tv"] .av .h { font-size: 13px; }
+      [data-hatch-target="tv"] .com-days { gap: 16px; }
+      [data-hatch-target="tv"] .com-day .daylabel { font-size: 14px; padding-bottom: 4px; margin-bottom: 4px; }
+      [data-hatch-target="tv"] .board .com .meal { font-size: 12px; line-height: 1.3; }
+      [data-hatch-target="tv"] .com-day .meals { gap: 5px; }
+      [data-hatch-target="tv"] .av .aviso { font-size: 14px; line-height: 1.2; padding: 4px 8px; }
+      [data-hatch-target="tv"] .av .adm .lines { font-size: 13px; }
+      [data-hatch-target="tv"] .adm { padding-top: 6px; }
+      [data-hatch-target="tv"] .adm .h { font-size: 11px; }
+      [data-hatch-target="tv"] .adm .lines { font-size: 13px; }
+      [data-hatch-target="tv"] .board footer { font-size: 12px; gap: 2px 10px; justify-content: flex-start; text-align: left; padding: 0; min-height: 28px; }
+      [data-hatch-target="tv"] .recbtn { width: 44px; height: 44px; min-height: 44px; font-size: 24px; }
+      [data-hatch-target="tv"] .status { left: 48px; bottom: 27px; font-size: 13px; }
+
+      /* Widget: una sola cosa, la Misa de hoy/mañana */
+      .widget { display: none; }
+      html[data-hatch-view="widget"] body { background: transparent; padding: 0; }
+      html[data-hatch-view="widget"] .board { display: none; }
+      html[data-hatch-view="widget"] .widget {
+        display: flex; flex-direction: column; justify-content: center;
+        height: 100dvh; padding: 16px 24px 12px;
+        font-family: "DejaVu Sans", "Noto Sans", Arial, sans-serif;
+        color: #1d2733;
+      }
+      @media (prefers-color-scheme: dark) {
+        html[data-hatch-view="widget"] .widget { color: #f2f5f8; }
+      }
+      .widget .wlabel { font-size: 11px; line-height: 13px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; opacity: .65; }
+      .widget .wvalue { font-size: 30px; line-height: 34px; font-weight: 500; margin-top: 4px; }
+      .widget .wvalue.ok { color: #2e7d32; }
+      .widget .wvalue.alert { color: #c62828; }
+      @media (prefers-color-scheme: dark) {
+        .widget .wvalue.ok { color: #66bb6a; }
+        .widget .wvalue.alert { color: #ef5350; }
+      }
+      .widget .wcaption { font-size: 16px; line-height: 22px; margin-top: 2px; }
+      .widget .wrows { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 20px; }
+      .widget .wrows div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      html[data-hatch-size="small"] .widget .wrows,
+      html[data-hatch-size="watch"] .widget .wrows,
+      html[data-hatch-size="watch_round"] .widget .wrows { display: none; }
+      html[data-hatch-size="large"] .widget .wvalue { font-size: 48px; line-height: 52px; }
+      html[data-hatch-size="large"] .widget .wcaption { font-size: 22px; line-height: 28px; }
+      html[data-hatch-size="large"] .widget .wrows { font-size: 16px; line-height: 22px; gap: 6px; }
+      html[data-hatch-size="watch"] .widget,
+      html[data-hatch-size="watch_round"] .widget { color: #fff; align-items: center; text-align: center; padding: 24px; }
+      html[data-hatch-size="watch"] .widget .wvalue,
+      html[data-hatch-size="watch_round"] .widget .wvalue { font-size: 26px; line-height: 30px; }
+      html[data-hatch-size="watch"] .widget .wvalue.ok,
+      html[data-hatch-size="watch_round"] .widget .wvalue.ok { color: #66bb6a; }
+      html[data-hatch-size="watch"] .widget .wvalue.alert,
+      html[data-hatch-size="watch_round"] .widget .wvalue.alert { color: #ef5350; }
+    </style>
+  <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Américas"><link rel="apple-touch-icon" href="icon-192.png"></head>
+  <body>
+    <section class="widget" aria-label="Misa de hoy">
+      <div class="wlabel" id="w-label">Misa hoy</div>
+      <div class="wvalue" id="w-value">…</div>
+      <div class="wcaption" id="w-caption"></div>
+      <div class="wrows" id="w-rows"></div>
+    </section>
+
+    <main class="board" id="board">
+      <div class="t clk">
+        <div class="fe">
+          <span id="clk-dia"></span><br />
+          <span id="clk-fecha"></span>
+          <small id="clk-sub">Pantalla Américas</small>
+        </div>
+        <b id="clk-hora">--:--</b>
+      </div>
+
+      <div class="t wx">
+        <button type="button" class="recbtn" id="recbtn" aria-label="Recargar datos de la hoja">⟳</button>
+        <span class="ico" id="wx-ico" aria-hidden="true">⛅</span>
+        <b id="wx-temp">--°</b>
+        <div class="d">
+          <div class="lugar">Guadalajara</div>
+          <div id="wx-hoy">Hoy --/--°</div>
+          <div id="wx-man">Mañana --/--°</div>
+        </div>
+      </div>
+
+      <div class="t mi na" id="mi-tile">
+        <div class="bn hoy" id="mi-bend-hoy" hidden></div>
+        <div class="dia" id="mi-dia">Hoy</div>
+        <div class="y" id="mi-y">Cargando…</div>
+        <div class="d" id="mi-d" hidden></div>
+        <div class="sac" id="mi-sac" hidden></div>
+        <div class="bn" id="mi-bend" hidden></div>
+        <div class="na" id="mi-notas" hidden></div>
+        <div class="ep" id="ep-box">
+          <div class="nt" id="ep-pendiente">Epacta: cargando…</div>
+          <div class="cel" id="ep-cel" hidden></div>
+          <div class="meta" id="ep-meta" hidden></div>
+          <div class="nt" id="ep-notas" hidden></div>
+        </div>
+      </div>
+
+      <div class="t com" id="com-tile">
+        <div class="h">Comidas</div>
+        <div class="com-days" id="com-days"></div>
+      </div>
+
+      <div class="t tu">
+        <div class="h">De turno hoy</div>
+        <div class="n" id="tu-n">—</div>
+        <div class="s" id="tu-s" hidden></div>
+        <div class="m" id="tu-m"></div>
+      </div>
+
+      <div class="t av" id="av-tile">
+        <div class="h">Avisos</div>
+        <div class="lista" id="av-lista"></div>
+        <div class="adm">
+          <div class="h">Administración</div>
+          <div class="lines" id="adm-lines"></div>
+        </div>
+      </div>
+
+      <div class="t res" id="res-tile" hidden>
+        <div class="h">Residentes</div>
+        <div class="names" id="res-names"></div>
+      </div>
+
+      <footer id="pie"></footer>
+      <div class="status" id="status" role="status" hidden></div>
+    </main>
+
+    <script>
+      "use strict";
+      /* ===== Hoja de Google de Américas (versión tipo Pedro) =====
+         Cada pestaña se lee por gviz (JSONP), cada 60 segundos.
+         Para actualizar la pantalla se edita la hoja; aquí no hay editor. */
+      var SHEET_ID = "1up1lrNB8bYjNM3bbmGytfnCoGrckOfSEkXhRboL2xHc";
+      var TABS = ["Misa", "Comidas", "Horario", "Turnos", "Avisos", "Cumpleaños", "Epacta", "Residentes", "Excepciones"];
+
+      /* Columnas de cada pestaña: [clave interna, encabezados aceptados] */
+      var COLS = {
+        "Misa": [["fecha", ["fecha"]], ["hay", ["hay misa si no", "hay misa", "hay"]], ["hora", ["hora"]],
+                 ["celebrante", ["sacerdote celebrante", "sacerdote", "celebrante"]], ["notas", ["notas", "nota"]],
+                 ["bendicion", ["bendicion"]], ["bendicionSacerdote", ["bendicion sacerdote"]]],
+        "Comidas": [["fecha", ["fecha"]], ["comida", ["comida"]], ["hora", ["hora"]], ["lugar", ["lugar"]], ["notas", ["notas", "nota"]]],
+        "Horario": [["actividad", ["actividad"]], ["dias", ["dias"]], ["inicio", ["hora inicio", "inicio"]], ["fin", ["hora fin", "fin"]]],
+        "Turnos": [["dia", ["dia"]], ["titular", ["titular"]], ["suplente", ["suplente"]]],
+        "Avisos": [["fecha", ["fecha"]], ["aviso", ["aviso"]], ["notas", ["notas", "nota"]]],
+        "Cumpleaños": [["nombre", ["nombre"]], ["fecha", ["fecha"]], ["ano", ["ano", "ano de nacimiento"]]],
+        "Epacta": [["fecha", ["fecha"]], ["celebracion", ["celebracion"]], ["color", ["color"]],
+                   ["rango", ["rango fiesta", "rango"]], ["notas", ["notas", "nota"]]],
+        "Residentes": [["nombre", ["nombre"]]],
+        "Excepciones": [["desde", ["desde", "fecha"]], ["hasta", ["hasta"]], ["tipo", ["tipo"]], ["notas", ["notas", "nota"]]]
+      };
+
+      var DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+      var MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+      var DIA_NUM = { domingo: 0, lunes: 1, martes: 2, miercoles: 3, jueves: 4, viernes: 5, sabado: 6 };
+      var COLORES = { blanco: "#f4efe6", verde: "#43a047", rojo: "#d64541", morado: "#8e5bb5", rosa: "#e58fb2", azul: "#4a7fd0", negro: "#333333" };
+
+      var data = null;        /* últimos datos buenos de la hoja */
+      var sheetError = false; /* la última lectura de la hoja falló */
+      var weather = null;     /* último clima bueno */
+
+      function $(id) { return document.getElementById(id); }
+      function sinAcentos(s) {
+        return String(s == null ? "" : s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      }
+      function normHeader(s) {
+        return sinAcentos(s).replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
+      }
+      function esc(s) { return String(s == null ? "" : s).trim(); }
+
+      /* ---------- CSV ---------- */
+      function parseCSV(text) {
+        var rows = [], row = [], cell = "", inQuotes = false, i, c;
+        text = text.replace(/^\uFEFF/, "");
+        for (i = 0; i < text.length; i++) {
+          c = text[i];
+          if (inQuotes) {
+            if (c === '"') {
+              if (text[i + 1] === '"') { cell += '"'; i++; } else { inQuotes = false; }
+            } else { cell += c; }
+          } else if (c === '"') { inQuotes = true; }
+          else if (c === ",") { row.push(cell); cell = ""; }
+          else if (c === "\n" || c === "\r") {
+            if (c === "\r" && text[i + 1] === "\n") i++;
+            row.push(cell); cell = "";
+            rows.push(row); row = [];
+          } else { cell += c; }
+        }
+        if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+        return rows.filter(function (r) { return r.some(function (x) { return esc(x) !== ""; }); });
+      }
+
+      function rowsToObjects(tab, rows) {
+        var cols = COLS[tab] || [];
+        if (!rows.length) return [];
+        var header = rows[0].map(normHeader);
+        var known = {};
+        cols.forEach(function (col) { col[1].forEach(function (a) { known[a] = true; }); });
+        var isHeader = header.some(function (h) { return known[h]; });
+        var index = cols.map(function (col, pos) {
+          if (isHeader) {
+            for (var k = 0; k < col[1].length; k++) {
+              var at = header.indexOf(col[1][k]);
+              if (at >= 0) return at;
+            }
+          }
+          return pos;
+        });
+        var body = isHeader ? rows.slice(1) : rows;
+        return body.map(function (r) {
+          var o = {};
+          cols.forEach(function (col, pos) { o[col[0]] = esc(r[index[pos]]); });
+          return o;
+        }).filter(function (o) {
+          return Object.keys(o).some(function (k) { return o[k] !== ""; });
+        });
+      }
+
+      /* Dentro del espacio de Muse la página corre en un iframe con origen
+         opaco ("null") y Google no devuelve CORS para ese origen, así que un
+         fetch a la hoja se bloquea. Por eso cada pestaña se lee por JSONP
+         (etiqueta script, sin CORS), que funciona igual en el espacio, en la
+         liga publicada y en la tableta. Si el script fallara, se intenta el
+         fetch CSV como respaldo. */
+      var jsonpSeq = 0;
+      function cellText(cell) {
+        if (!cell || cell.v == null) return "";
+        var v = cell.v;
+        if (typeof v === "number" || typeof v === "boolean") return String(v);
+        var m = String(v).match(/^Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+)(?:,(\d+))?)?\)$/);
+        if (m) {
+          if (Number(m[1]) < 1900) { /* celda de solo hora */
+            return String(m[4] || 0).padStart(2, "0") + ":" + String(m[5] || 0).padStart(2, "0");
+          }
+          return m[1] + "-" + String(Number(m[2]) + 1).padStart(2, "0") + "-" + String(m[3]).padStart(2, "0");
+        }
+        return String(v);
+      }
+      function fetchTabJSONP(tab) {
+        return new Promise(function (resolve, reject) {
+          var cb = "__hojaCb" + (++jsonpSeq);
+          var script = document.createElement("script");
+          var timer = setTimeout(function () { cleanup(); reject(new Error(tab + " sin respuesta")); }, 15000);
+          function cleanup() {
+            clearTimeout(timer);
+            delete window[cb];
+            if (script.parentNode) script.parentNode.removeChild(script);
+          }
+          window[cb] = function (json) {
+            cleanup();
+            try {
+              if (!json || json.status !== "ok" || !json.table) throw new Error(tab + " respuesta inválida");
+              var rows = (json.table.rows || []).map(function (r) {
+                return (r.c || []).map(cellText);
+              }).filter(function (r) { return r.some(function (x) { return esc(x) !== ""; }); });
+              resolve(rowsToObjects(tab, rows));
+            } catch (e) { reject(e); }
+          };
+          script.onerror = function () { cleanup(); reject(new Error(tab + " no cargó")); };
+          script.src = "https://docs.google.com/spreadsheets/d/" + SHEET_ID +
+            "/gviz/tq?tqx=out:json;responseHandler:" + cb +
+            "&sheet=" + encodeURIComponent(tab) + "&_=" + Date.now();
+          document.head.appendChild(script);
+        });
+      }
+      function fetchTabCSV(tab) {
+        var url = "https://docs.google.com/spreadsheets/d/" + SHEET_ID +
+          "/gviz/tq?tqx=out:csv&sheet=" + encodeURIComponent(tab) + "&_=" + Date.now();
+        return fetch(url, { cache: "no-store" }).then(function (res) {
+          if (!res.ok) throw new Error(tab + " HTTP " + res.status);
+          return res.text();
+        }).then(function (text) {
+          if (/^\s*</.test(text)) throw new Error(tab + " no devolvió CSV");
+          return rowsToObjects(tab, parseCSV(text));
+        });
+      }
+      function fetchTab(tab) {
+        return fetchTabJSONP(tab).catch(function () { return fetchTabCSV(tab); });
+      }
+
+      function loadSheet() {
+        return Promise.all(TABS.map(function (tab) {
+          return fetchTab(tab).then(
+            function (rows) { return { tab: tab, rows: rows, ok: true }; },
+            function () { return { tab: tab, rows: null, ok: false }; }
+          );
+        })).then(function (results) {
+          var okCount = results.filter(function (r) { return r.ok; }).length;
+          if (okCount === 0) { sheetError = true; render(); return; }
+          var next = data || {};
+          results.forEach(function (r) { if (r.ok) next[r.tab] = r.rows; });
+          data = next;
+          sheetError = okCount < TABS.length;
+          render();
+        });
+      }
+
+      /* ---------- Clima de Guadalajara (sin clave) ----------
+         Tres fuentes en orden: si una falla en el navegador o en la red de
+         la casa (pasó con Open-Meteo al abrir la liga publicada), se prueba
+         la siguiente. Sin clima todavía, se reintenta cada minuto, igual
+         que la hoja; con clima, se refresca cada 30 minutos. */
+      var weatherAt = 0; /* cuándo se cargó el último clima bueno */
+      function fetchJSON(url) {
+        var limite = new Promise(function (_resolve, reject) {
+          setTimeout(function () { reject(new Error("clima sin respuesta")); }, 12000);
+        });
+        return Promise.race([
+          fetch(url, { cache: "no-store", mode: "cors" }).then(function (res) {
+            if (!res.ok) throw new Error("clima HTTP " + res.status);
+            return res.json();
+          }),
+          limite
+        ]);
+      }
+      function climaOpenMeteo() {
+        var url = "https://api.open-meteo.com/v1/forecast?latitude=20.70&longitude=-103.36" +
+          "&current=temperature_2m,weather_code" +
+          "&daily=temperature_2m_min,temperature_2m_max,precipitation_probability_max" +
+          "&timezone=America%2FMexico_City&forecast_days=2";
+        return fetchJSON(url).then(function (j) {
+          var d = j.daily || {};
+          var en = function (lista, i) { return lista && lista[i] != null ? lista[i] : null; };
+          return {
+            temp: j.current ? j.current.temperature_2m : null,
+            icon: wmoIcon(j.current ? j.current.weather_code : null),
+            hoyMin: en(d.temperature_2m_min, 0), hoyMax: en(d.temperature_2m_max, 0),
+            hoyLluvia: en(d.precipitation_probability_max, 0),
+            manMin: en(d.temperature_2m_min, 1), manMax: en(d.temperature_2m_max, 1),
+            manLluvia: en(d.precipitation_probability_max, 1)
+          };
+        });
+      }
+      function climaMetNo() {
+        return fetchJSON("https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=20.70&lon=-103.36")
+          .then(function (j) {
+            var serie = (j.properties && j.properties.timeseries) || [];
+            if (!serie.length) throw new Error("met.no sin datos");
+            var fmt = new Intl.DateTimeFormat("en-CA", {
+              timeZone: "America/Mexico_City", year: "numeric", month: "2-digit", day: "2-digit"
+            });
+            var porDia = {};
+            serie.forEach(function (p) {
+              var dia = fmt.format(new Date(p.time));
+              var t = p.data && p.data.instant && p.data.instant.details
+                ? p.data.instant.details.air_temperature : null;
+              if (t == null) return;
+              if (!porDia[dia]) porDia[dia] = { min: t, max: t };
+              porDia[dia].min = Math.min(porDia[dia].min, t);
+              porDia[dia].max = Math.max(porDia[dia].max, t);
+            });
+            var hoy = houseNow().ymd;
+            var manana = ymdOf(addDays(houseNow().date, 1));
+            var primero = serie[0].data || {};
+            var simbolo = (primero.next_1_hours && primero.next_1_hours.summary.symbol_code) ||
+              (primero.next_6_hours && primero.next_6_hours.summary.symbol_code) || "";
+            return {
+              temp: primero.instant ? primero.instant.details.air_temperature : null,
+              icon: metIcon(simbolo),
+              hoyMin: porDia[hoy] ? porDia[hoy].min : null,
+              hoyMax: porDia[hoy] ? porDia[hoy].max : null,
+              hoyLluvia: null,
+              manMin: porDia[manana] ? porDia[manana].min : null,
+              manMax: porDia[manana] ? porDia[manana].max : null,
+              manLluvia: null
+            };
+          });
+      }
+      function climaWttr() {
+        return fetchJSON("https://wttr.in/Guadalajara,Mexico?format=j1").then(function (j) {
+          var actual = (j.current_condition || [])[0] || {};
+          var dia = function (i) { return (j.weather || [])[i] || {}; };
+          var lluvia = function (i) {
+            var horas = dia(i).hourly || [];
+            if (!horas.length) return null;
+            return Math.max.apply(null, horas.map(function (h) { return Number(h.chanceofrain) || 0; }));
+          };
+          var num = function (v) { return v == null || v === "" ? null : Number(v); };
+          return {
+            temp: num(actual.temp_C),
+            icon: wttrIcon(Number(actual.weatherCode)),
+            hoyMin: num(dia(0).mintempC), hoyMax: num(dia(0).maxtempC), hoyLluvia: lluvia(0),
+            manMin: num(dia(1).mintempC), manMax: num(dia(1).maxtempC), manLluvia: lluvia(1)
+          };
+        });
+      }
+      function loadWeather() {
+        return climaOpenMeteo()
+          .catch(climaMetNo)
+          .catch(climaWttr)
+          .then(function (clima) {
+            if (clima.temp == null) throw new Error("clima sin temperatura");
+            weather = clima;
+            weatherAt = Date.now();
+            render();
+          })
+          .catch(function () { /* se conserva el último clima bueno; reintento al minuto */ });
+      }
+
+      function wmoIcon(code) {
+        if (code == null) return "⛅";
+        if (code === 0) return "☀️";
+        if (code <= 2) return "🌤️";
+        if (code === 3) return "☁️";
+        if (code <= 48) return "🌫️";
+        if (code <= 67) return "🌧️";
+        if (code <= 77) return "🌨️";
+        if (code <= 82) return "🌦️";
+        return "⛈️";
+      }
+      function metIcon(simbolo) {
+        if (/thunder/.test(simbolo)) return "⛈️";
+        if (/snow|sleet/.test(simbolo)) return "🌨️";
+        if (/rain/.test(simbolo)) return "🌧️";
+        if (/fog/.test(simbolo)) return "🌫️";
+        if (/cloudy/.test(simbolo) && !/partly/.test(simbolo)) return "☁️";
+        if (/partlycloudy|fair/.test(simbolo)) return "🌤️";
+        if (/clearsky/.test(simbolo)) return "☀️";
+        return "⛅";
+      }
+      function wttrIcon(code) {
+        if (code === 113) return "☀️";
+        if (code === 116) return "🌤️";
+        if (code === 119 || code === 122) return "☁️";
+        if (code === 143 || code === 248 || code === 260) return "🌫️";
+        if (code >= 386) return "⛈️";
+        if (code >= 323 && code <= 377) return "🌨️";
+        if (code >= 176) return "🌧️";
+        return "⛅";
+      }
+
+      /* ---------- Fechas y horas (America/Mexico_City) ---------- */
+      function houseNow(at) {
+        at = at || new Date();
+        var parts = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "America/Mexico_City",
+          year: "numeric", month: "2-digit", day: "2-digit",
+          hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+        }).formatToParts(at);
+        var get = function (t) {
+          var p = parts.filter(function (x) { return x.type === t; })[0];
+          return Number(p ? p.value : 0);
+        };
+        var date = new Date(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"));
+        return { date: date, ymd: ymdOf(date), minutes: date.getHours() * 60 + date.getMinutes() };
+      }
+      function ymdOf(d) {
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+      function addDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
+      function parseYMD(s) {
+        s = esc(s);
+        var m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+        if (m) return m[1] + "-" + m[2].padStart(2, "0") + "-" + m[3].padStart(2, "0");
+        m = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})/); /* día/mes/año */
+        if (m) return m[3] + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0");
+        return "";
+      }
+      function parseCumpleMD(s) {
+        s = esc(s);
+        var m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+        if (m) return { md: m[2].padStart(2, "0") + "-" + m[3].padStart(2, "0"), ano: m[1] };
+        m = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})/);
+        if (m) return { md: m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0"), ano: m[3] };
+        m = s.match(/^(\d{1,2})-(\d{1,2})$/); /* MM-DD como viene en la hoja */
+        if (m) return { md: m[1].padStart(2, "0") + "-" + m[2].padStart(2, "0"), ano: "" };
+        m = s.match(/^(\d{1,2})\/(\d{1,2})$/);
+        if (m) return { md: m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0"), ano: "" };
+        return { md: "", ano: "" };
+      }
+      function mins(s) {
+        var p = String(s || "").split(":");
+        return (Number(p[0]) || 0) * 60 + (Number(p[1]) || 0);
+      }
+      function horaCorta(s) { /* "7:00:00" -> "07:00" para el horario */
+        var m = esc(s).match(/^(\d{1,2}):(\d{2})/);
+        return m ? m[1].padStart(2, "0") + ":" + m[2] : esc(s);
+      }
+      function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+
+      /* ---------- Derivaciones (las mismas de la pantalla de la casa) ---------- */
+      function tab(name) { return (data && data[name]) || []; }
+      function onDate(name, ymd) {
+        return tab(name).filter(function (r) { return parseYMD(r.fecha) === ymd; })[0];
+      }
+      function misaEstado(row) {
+        if (!row) return null;
+        var hay = sinAcentos(row.hay);
+        if (hay === "si") return "si";
+        if (hay.indexOf("no") === 0) return "no";
+        return "sin";
+      }
+      /* La tarjeta grande muestra la Misa de hoy hasta que termina, y luego la de mañana. */
+      function misaDay(now) {
+        var hoy = onDate("Misa", now.ymd);
+        var end = hoy && misaEstado(hoy) === "si" ? String(hoy.hora || "").match(/(\d{1,2}):(\d{2})\D*$/) : null;
+        var corte = end ? Number(end[1]) * 60 + Number(end[2]) : 600;
+        var esHoy = now.minutes < corte;
+        var date = esHoy ? now.date : addDays(now.date, 1);
+        return { date: date, esHoy: esHoy, row: esHoy ? hoy : onDate("Misa", ymdOf(date)) };
+      }
+      function bendicionTexto(row) {
+        if (!row || !row.bendicion) return "";
+        var texto = row.bendicion;
+        var yaDice = /bend|exso/i.test(texto);
+        var out = yaDice ? texto : "Bendición " + texto;
+        if (row.bendicionSacerdote && sinAcentos(texto).indexOf(sinAcentos(row.bendicionSacerdote)) < 0) {
+          out += " · " + row.bendicionSacerdote;
+        }
+        return out;
+      }
+      /* Días de la semana que cubre un texto de Horario: rangos y listas en español. */
+      function diasSet(diasRaw) {
+        var dias = sinAcentos(diasRaw);
+        var out = {};
+        var add = function (d) { out[d] = true; };
+        if (dias.indexOf("todos") >= 0) { [0, 1, 2, 3, 4, 5, 6].forEach(add); return out; }
+        if (dias.indexOf("entre semana") >= 0) [1, 2, 3, 4, 5].forEach(add);
+        if (dias.indexOf("fin de semana") >= 0) [0, 6].forEach(add);
+        var nombres = Object.keys(DIA_NUM).join("|");
+        var resto = dias.replace(new RegExp("(" + nombres + ")\\s+a\\s+(" + nombres + ")", "g"), function (_m, a, b) {
+          var d = DIA_NUM[a], fin = DIA_NUM[b], i;
+          for (i = 0; i < 7; i++) { add(d); if (d === fin) break; d = (d + 1) % 7; }
+          return " ";
+        });
+        var re = new RegExp(nombres, "g"), m;
+        while ((m = re.exec(resto)) !== null) add(DIA_NUM[m[0]]);
+        return out;
+      }
+      function excepcionEn(ymd) {
+        return tab("Excepciones").filter(function (r) {
+          var desde = parseYMD(r.desde), hasta = parseYMD(r.hasta) || desde;
+          return desde && desde <= ymd && ymd <= hasta;
+        })[0];
+      }
+      function excepcionDow(exc) {
+        if (!exc) return undefined;
+        var tipo = sinAcentos(exc.tipo || exc.notas || "");
+        var nombres = Object.keys(DIA_NUM);
+        for (var i = 0; i < nombres.length; i++) {
+          if (tipo.indexOf(nombres[i]) >= 0) return DIA_NUM[nombres[i]];
+        }
+        return undefined;
+      }
+      function excepcionLeyenda(exc) {
+        var tipo = esc(exc && exc.tipo);
+        var m = tipo.match(/horario de\s+([a-záéíóúñ]+)/i);
+        if (m) return "Horario de " + m[1].toLowerCase();
+        var dow = excepcionDow(exc);
+        return dow !== undefined ? "Horario de " + DIAS[dow] : tipo;
+      }
+      /* Excepción de horario de domingo vigente ese día, si la hay.
+         Con horario de domingo la administración no pasa a limpieza:
+         se avisa en la tarjeta Avisos, pero el horario ordinario de la
+         casa (incluida la limpieza) se sigue mostrando como siempre. */
+      function excepcionDomingo(ymd) {
+        var exc = excepcionEn(ymd);
+        return excepcionDow(exc) === 0 ? exc : null;
+      }
+      /* Horario de un día, con la excepción parcial de Mau: en los días de
+         «Horario de domingo (solo mañana)» solo Oración, Misa y Desayuno van
+         como domingo; lo demás sigue el día real, sin Círculo ni Confesiones
+         entre semana, y el sábado sin Meditación semanal. */
+      var ACTIVIDADES_MANANA = /^(oracion|misa|desayuno)\b/;
+      function horarioDelDia(dia) {
+        var real = dia.getDay();
+        var exc = excepcionEn(ymdOf(dia));
+        var excDow = excepcionDow(exc);
+        var parcial = excDow !== undefined && excDow !== real;
+        var items = [];
+        tab("Horario").forEach(function (r) {
+          var actividad = r.actividad || "";
+          if (/^(limpieza|administraci)/i.test(sinAcentos(actividad))) return;
+          if (parcial && real === 6 && excDow === 0 && sinAcentos(actividad).indexOf("meditacion semanal") === 0) return;
+          var dow = parcial && ACTIVIDADES_MANANA.test(sinAcentos(actividad)) ? excDow : real;
+          if (!diasSet(r.dias)[dow] || !r.inicio) return;
+          items.push({
+            actividad: actividad,
+            hora: horaCorta(r.inicio) + (r.fin ? "–" + horaCorta(r.fin) : ""),
+            minutos: mins(r.inicio)
+          });
+        });
+        return items.sort(function (a, b) { return a.minutos - b.minutos; });
+      }
+      /* Administración: horario ordinario de la casa, tal cual viene en
+         la hoja, también en semana de horario de domingo. La limpieza
+         de hoy se muestra todo el día, aunque ya haya pasado su hora:
+         es el horario ordinario, no un pendiente que desaparece (antes
+         a media tarde solo quedaba «recibe ropa»). Las zonas de limpieza
+         del día van agrupadas en una sola línea para que quepan junto
+         a los avisos sin cortarse. */
+      function administracionHoy(now) {
+        var hoy = now.date.getDay();
+        var man = addDays(now.date, 1).getDay();
+        var lines = [];
+        var limpieza = [];
+        var limpiezaAt = -1;
+        tab("Horario").forEach(function (r) {
+          var act = r.actividad || "";
+          if (!/^(limpieza|administraci)/i.test(sinAcentos(act))) return;
+          var dias = diasSet(r.dias);
+          var esLimpieza = /^limpieza/i.test(sinAcentos(act));
+          var hora = r.inicio ? " " + horaCorta(r.inicio) + (r.fin ? "–" + horaCorta(r.fin) : "") : "";
+          if (dias[hoy]) {
+            if (esLimpieza) {
+              if (limpiezaAt < 0) { limpiezaAt = lines.length; lines.push(""); }
+              var zona = act
+                .replace(/^limpieza de la administración:\s*/i, "")
+                .replace(/^limpieza:\s*/i, "")
+                .replace(/^zona de habitaciones$/i, "habitaciones");
+              limpieza.push(zona + hora);
+            } else {
+              lines.push("🧺 " + act);
+            }
+          } else if (!esLimpieza && dias[man]) {
+            lines.push("🧺 Mañana: " + act.charAt(0).toLowerCase() + act.slice(1));
+          }
+        });
+        if (limpiezaAt >= 0) lines[limpiezaAt] = "🧹 Limpieza: " + limpieza.join(" · ");
+        return lines;
+      }
+      function turnoDelDia(dia) {
+        var nombre = sinAcentos(DIAS[dia.getDay()]);
+        var row = tab("Turnos").filter(function (r) { return sinAcentos(r.dia) === nombre; })[0];
+        if (!row || !row.titular) return null;
+        return { titular: row.titular, suplente: row.suplente || "" };
+      }
+      function proximoCumple(now) {
+        var md = now.ymd.slice(5);
+        var list = tab("Cumpleaños").map(function (r) {
+          var p = parseCumpleMD(r.fecha);
+          return { nombre: r.nombre, md: p.md, ano: Number(r.ano || p.ano) || 0, key: p.md >= md ? p.md : "x" + p.md };
+        }).filter(function (x) { return /^\d{2}-\d{2}$/.test(x.md) && x.nombre; })
+          .sort(function (a, b) { return a.key < b.key ? -1 : a.key > b.key ? 1 : 0; });
+        if (!list.length) return [];
+        var first = list[0].key;
+        return list.filter(function (x) { return x.key === first; }).map(function (x) {
+          var mm = Number(x.md.slice(0, 2)), dd = Number(x.md.slice(3, 5));
+          var anoFecha = now.date.getFullYear() + (x.md >= md ? 0 : 1);
+          return {
+            nombre: x.nombre, dia: dd, mes: (MESES[mm - 1] || "").slice(0, 3),
+            cumple: x.ano > 0 ? anoFecha - x.ano : null, esHoy: x.md === md
+          };
+        });
+      }
+
+      /* ---------- Pintar ---------- */
+      function setText(id, text) { $(id).textContent = text; }
+      function show(id, visible) { $(id).hidden = !visible; }
+      function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+      function div(cls, text) {
+        var d = document.createElement("div");
+        if (cls) d.className = cls;
+        if (text != null) d.textContent = text;
+        return d;
+      }
+      function span(cls, text) {
+        var s = document.createElement("span");
+        if (cls) s.className = cls;
+        if (text != null) s.textContent = text;
+        return s;
+      }
+
+      function render() {
+        var now = houseNow();
+        var manana = addDays(now.date, 1);
+        var cargando = !data;
+
+        /* Reloj y fecha */
+        setText("clk-dia", cap(DIAS[now.date.getDay()]));
+        setText("clk-fecha", now.date.getDate() + " de " + MESES[now.date.getMonth()]);
+        setText("clk-hora", now.date.getHours() + ":" + String(now.date.getMinutes()).padStart(2, "0"));
+        var sub = $("clk-sub");
+        clear(sub);
+        sub.appendChild(document.createTextNode("Pantalla Américas"));
+        var excHoy = data ? excepcionEn(now.ymd) : null;
+        if (excHoy) {
+          sub.appendChild(document.createTextNode(" · "));
+          sub.appendChild(span("exc", excepcionLeyenda(excHoy)));
+        }
+
+        /* Clima */
+        setText("wx-ico", weather && weather.icon ? weather.icon : "⛅");
+        setText("wx-temp", weather && weather.temp != null ? Math.round(weather.temp) + "°" : "--°");
+        var lineaClima = function (etiqueta, min, max, lluvia) {
+          if (min == null || max == null) return etiqueta + " --/--°";
+          return etiqueta + " " + Math.round(min) + "/" + Math.round(max) + "°" +
+            (lluvia == null ? "" : " · 💧" + lluvia + "%");
+        };
+        setText("wx-hoy", weather ? lineaClima("Hoy", weather.hoyMin, weather.hoyMax, weather.hoyLluvia) : "Hoy --/--°");
+        setText("wx-man", weather ? lineaClima("Mañana", weather.manMin, weather.manMax, weather.manLluvia) : "Mañana --/--°");
+
+        /* Misa de hoy/mañana + epacta */
+        var misa = data ? misaDay(now) : { date: now.date, esHoy: true, row: null };
+        var mm = misa.row;
+        var estado = misaEstado(mm);
+        $("mi-tile").className = "t mi " + (estado === "si" ? "si" : estado === "no" ? "no" : "na");
+        setText("mi-dia", (misa.esHoy ? "Hoy" : "Mañana") + " · " + DIAS[misa.date.getDay()] + " " + misa.date.getDate());
+        setText("mi-y", cargando
+          ? (sheetError ? "Sin conexión" : "Cargando…")
+          : estado === null ? "Misa: por confirmar"
+          : estado === "si" ? "✓ Sí hay Misa"
+          : estado === "no" ? "✕ No hay Misa"
+          : "Misa: sin anotar");
+
+        var bendHoy = "";
+        if (data && !misa.esHoy) {
+          var hoyRow = onDate("Misa", now.ymd);
+          if (hoyRow && hoyRow.bendicion) {
+            var times = String(hoyRow.bendicion).match(/(\d{1,2}):(\d{2})/g) || [];
+            var last = times[times.length - 1];
+            var fin = last ? mins(last) : 14 * 60 + 30;
+            if (now.minutes < fin) bendHoy = "✦ Hoy: " + bendicionTexto(hoyRow);
+          }
+        }
+        setText("mi-bend-hoy", bendHoy);
+        show("mi-bend-hoy", !!bendHoy);
+
+        var miD = $("mi-d");
+        clear(miD);
+        if (estado === "si" && mm && mm.hora) {
+          miD.appendChild(document.createTextNode(mm.hora));
+          show("mi-d", true);
+        } else { show("mi-d", false); }
+        setText("mi-sac", estado === "si" && mm ? mm.celebrante : "");
+        show("mi-sac", estado === "si" && !!(mm && mm.celebrante));
+        var bend = bendicionTexto(mm);
+        setText("mi-bend", bend ? "✦ " + bend : "");
+        show("mi-bend", !!bend);
+        var notas = mm ? esc(mm.notas) : "";
+        if (/^(misa|no hay misa)$/i.test(sinAcentos(notas))) notas = "";
+        if (estado === "sin" && !notas) notas = "No viene anotada en la hoja";
+        if (cargando && sheetError) notas = "No se pudo cargar la hoja de Google. Se reintenta cada minuto.";
+        setText("mi-notas", notas);
+        show("mi-notas", !!notas);
+
+        var ep = data ? onDate("Epacta", ymdOf(misa.date)) : null;
+        var epBox = $("ep-box");
+        if (ep && ep.celebracion) {
+          var esFiesta = /^(Solemnidad|Fiesta)/.test(ep.rango || "");
+          epBox.className = "ep" + (esFiesta ? " fiesta" : "");
+          show("ep-pendiente", false);
+          setText("ep-cel", (esFiesta ? "★ " : "") + ep.celebracion);
+          show("ep-cel", true);
+          var meta = $("ep-meta");
+          clear(meta);
+          var fiestaCasa = (ep.notas || "").match(/Fiesta [A-D]\b/);
+          if (ep.color) {
+            var pillColor = span("pill");
+            var dot = span("dot");
+            dot.style.background = COLORES[sinAcentos(ep.color).split(" ")[0]] || "#888";
+            pillColor.appendChild(dot);
+            pillColor.appendChild(document.createTextNode(ep.color));
+            meta.appendChild(pillColor);
+          }
+          if (ep.rango) meta.appendChild(span("pill" + (esFiesta ? " rk" : ""), ep.rango));
+          if (fiestaCasa) meta.appendChild(span("pill fa", fiestaCasa[0]));
+          show("ep-meta", meta.childNodes.length > 0);
+          var epNotas = (ep.notas || "").replace(/\s*Fiesta [A-D]\b/, "").replace(/\s*\|\s*$/, "").trim();
+          setText("ep-notas", epNotas);
+          show("ep-notas", !!epNotas);
+        } else {
+          epBox.className = "ep";
+          setText("ep-pendiente", cargando ? (sheetError ? "Epacta: sin datos · reintento al minuto" : "Epacta: cargando…") : "Epacta: pendiente");
+          show("ep-pendiente", true);
+          show("ep-cel", false); show("ep-meta", false); show("ep-notas", false);
+        }
+
+        /* Turno */
+        var turnoHoy = data ? turnoDelDia(now.date) : null;
+        var turnoMan = data ? turnoDelDia(manana) : null;
+        setText("tu-n", turnoHoy ? turnoHoy.titular : "—");
+        setText("tu-s", turnoHoy && turnoHoy.suplente ? "Suplente: " + turnoHoy.suplente : "");
+        show("tu-s", !!(turnoHoy && turnoHoy.suplente));
+        setText("tu-m", turnoMan ? "Mañana: " + turnoMan.titular + (turnoMan.suplente ? "/" + turnoMan.suplente : "") : "");
+
+        /* Comidas de hoy y mañana, en el lugar de Visitantes (casi no hay).
+           Filas de la hoja: Fecha | Comida («Desayuno (9)») | Hora | Lugar |
+           Notas (los nombres de los comensales). */
+        var ordenComida = function (r) {
+          var c = sinAcentos(r.comida);
+          if (c.indexOf("desayuno") === 0) return 0;
+          if (c.indexOf("comida") === 0) return 1;
+          if (c.indexOf("cena") === 0) return 2;
+          return 3;
+        };
+        var comidasDe = function (ymd) {
+          return tab("Comidas").filter(function (r) {
+            return parseYMD(r.fecha) === ymd && (r.comida || r.hora || r.lugar || r.notas);
+          }).sort(function (a, b) {
+            return ordenComida(a) - ordenComida(b) || mins(a.hora) - mins(b.hora);
+          });
+        };
+        var comDays = $("com-days");
+        clear(comDays);
+        var maxChars = 0;
+        [{ etiqueta: "Hoy", date: now.date }, { etiqueta: "Mañana", date: manana }].forEach(function (dia) {
+          var col = div("com-day");
+          col.appendChild(div("daylabel",
+            dia.etiqueta + " · " + DIAS[dia.date.getDay()] + " " + dia.date.getDate()));
+          var meals = div("meals");
+          var filas = data ? comidasDe(ymdOf(dia.date)) : [];
+          var chars = 0;
+          if (filas.length) {
+            filas.forEach(function (r) {
+              var nombres = esc(r.notas).replace(/\s*\n\s*/g, ", ").replace(/\s+/g, " ");
+              var etiqueta = esc(r.comida) || "Comida";
+              if (!/\(\d+\)\s*$/.test(etiqueta) && nombres) {
+                var total = nombres.split(/[,;·]/).filter(function (x) { return esc(x); }).length;
+                if (total > 0) etiqueta += " (" + total + ")";
+              }
+              var meta = [r.hora ? horaCorta(r.hora) : "", esc(r.lugar)].filter(Boolean).join(" · ");
+              var meal = div("meal");
+              var bold = document.createElement("b");
+              bold.textContent = etiqueta;
+              meal.appendChild(bold);
+              if (meta) meal.appendChild(span("meta", " · " + meta));
+              if (nombres) {
+                meal.appendChild(document.createTextNode(": " + nombres));
+              } else {
+                meal.appendChild(span("sinnombres", " · sin nombres anotados"));
+              }
+              chars += etiqueta.length + meta.length + nombres.length;
+              meals.appendChild(meal);
+            });
+          } else {
+            meals.appendChild(div("vacio", cargando
+              ? (sheetError ? "Sin datos de la hoja" : "Cargando…")
+              : "Sin comidas anotadas"));
+          }
+          if (chars > maxChars) maxChars = chars;
+          col.appendChild(meals);
+          comDays.appendChild(col);
+        });
+        /* Letra según cuántos nombres haya que mostrar */
+        $("com-tile").className = "t com " + (maxChars <= 210 ? "d-xl"
+          : maxChars <= 300 ? "d-l"
+          : maxChars <= 390 ? "d-m"
+          : maxChars <= 480 ? "d-s" : "d-xs");
+
+        /* Administración */
+        var adm = $("adm-lines");
+        clear(adm);
+        var adminLines = data ? administracionHoy(now) : [];
+        if (adminLines.length) {
+          adminLines.forEach(function (l) { adm.appendChild(div("", l)); });
+        } else {
+          var nada = div("", cargando ? (sheetError ? "Sin datos de la hoja" : "Cargando…") : "Nada pendiente");
+          nada.style.color = "#9aa5b1";
+          adm.appendChild(nada);
+        }
+
+        /* Avisos de hoy (las comidas van en su propia tarjeta). Con horario
+           de domingo se añade el aviso de que la administración no pasará
+           a limpieza, para que se vea todo el rango y no solo el día en
+           que quedó anotado en la hoja; si la hoja ya lo trae hoy, no se
+           duplica. */
+        var lista = $("av-lista");
+        clear(lista);
+        var avisos = tab("Avisos").filter(function (r) { return r.aviso && parseYMD(r.fecha) === now.ymd; });
+        var excDom = data ? excepcionDomingo(now.ymd) : null;
+        if (excDom && !avisos.some(function (r) { return sinAcentos(r.aviso).indexOf("limpieza") >= 0; })) {
+          var desdeExc = parseYMD(excDom.desde), hastaExc = parseYMD(excDom.hasta) || desdeExc;
+          var variosDias = desdeExc && hastaExc && hastaExc > desdeExc;
+          avisos.push({
+            aviso: variosDias ? "En esta semana no pasará limpieza" : "Hoy no pasará limpieza",
+            notas: variosDias
+              ? "hasta el " + Number(hastaExc.slice(8, 10)) + " de " + MESES[Number(hastaExc.slice(5, 7)) - 1]
+              : ""
+          });
+        }
+        var avisoChars = 0;
+        avisos.forEach(function (r) {
+          var texto = r.aviso + (r.notas ? " · " + r.notas : "");
+          avisoChars += texto.length;
+          lista.appendChild(div("aviso", texto));
+        });
+        /* Letra según cuánto texto haya entre avisos y administración
+           (la limpieza de hoy ya va siempre), para que nada se corte */
+        var admChars = adminLines.join(" ").length;
+        var avChars = avisoChars + admChars;
+        $("av-tile").className = "t av" + (avChars <= 110 ? ""
+          : avChars <= 180 ? " d-m"
+          : avChars <= 260 ? " d-s" : " d-xs");
+        if (!lista.childNodes.length) {
+          lista.appendChild(div("vacio", cargando
+            ? (sheetError ? "Sin conexión" : "Cargando…")
+            : "Sin avisos por hoy"));
+        }
+
+        /* Residentes, en el orden de la hoja */
+        var residentes = tab("Residentes").filter(function (r) { return r.nombre; });
+        show("res-tile", residentes.length > 0);
+        var resNames = $("res-names");
+        clear(resNames);
+        residentes.forEach(function (r, i) {
+          resNames.appendChild(span("", (i > 0 ? "· " : "") + r.nombre));
+        });
+
+        /* Pie: horario del día de la tarjeta de Misa + próximo cumpleaños */
+        var pie = $("pie");
+        clear(pie);
+        var horario = data ? horarioDelDia(misa.date) : [];
+        if (horario.length) {
+          var proximo = -1;
+          if (misa.esHoy) {
+            for (var i = 0; i < horario.length; i++) {
+              if (horario[i].minutos > now.minutes) { proximo = i; break; }
+            }
+          }
+          horario.forEach(function (x, idx) {
+            pie.appendChild(span(idx === proximo ? "on" : "", x.actividad + " " + x.hora));
+          });
+        } else {
+          pie.appendChild(span("", cargando ? (sheetError ? "Sin datos de la hoja · reintento al minuto" : "Cargando la hoja de Américas…") : "Horario por llenar en la hoja"));
+        }
+        var cumple = data ? proximoCumple(now) : [];
+        if (cumple.length) {
+          var leyendaCumple = cumple[0].esHoy ? "Hoy cumpleaños: " : "Próximo cumpleaños: ";
+          pie.appendChild(span("cu", "🎂 " + leyendaCumple + cumple.map(function (c) {
+            return c.esHoy
+              ? c.nombre + (c.cumple != null ? ", cumple " + c.cumple : "")
+              : c.nombre + " · " + c.dia + " " + c.mes + (c.cumple != null ? " · cumple " + c.cumple : "");
+          }).join("  ·  ")));
+        }
+
+        /* Estado de la conexión con la hoja */
+        var status = $("status");
+        if (sheetError) {
+          status.textContent = data
+            ? "Sin conexión con la hoja · últimos datos · reintento al minuto"
+            : "No se pudo cargar la hoja de Google · reintento al minuto";
+          status.hidden = false;
+        } else {
+          status.hidden = true;
+        }
+
+        /* Widget */
+        setText("w-label", "Misa " + (misa.esHoy ? "hoy" : "mañana"));
+        var wv = $("w-value");
+        wv.textContent = cargando ? "…" : estado === null ? "Pendiente"
+          : estado === "si" ? "✓ Sí hay" : estado === "no" ? "✕ No hay" : "Sin anotar";
+        wv.className = "wvalue" + (estado === "si" ? " ok" : estado === "no" ? " alert" : "");
+        setText("w-caption", estado === "si" && mm && mm.hora ? mm.hora + (mm.celebrante ? " · " + mm.celebrante : "")
+          : bend ? "✦ " + bend : "");
+        var wrows = $("w-rows");
+        clear(wrows);
+        if (turnoHoy) wrows.appendChild(div("", "Turno: " + turnoHoy.titular + (turnoHoy.suplente ? "/" + turnoHoy.suplente : "")));
+        if (ep && ep.celebracion) wrows.appendChild(div("", ep.celebracion));
+        avisos.slice(0, 2).forEach(function (r) { wrows.appendChild(div("", r.aviso)); });
+      }
+
+      $("recbtn").addEventListener("click", function () { loadSheet(); loadWeather(); });
+      if (document.documentElement.dataset.hatchTarget === "tv") {
+        $("recbtn").focus();
+      }
+
+      render();
+      loadSheet();
+      loadWeather();
+      setInterval(render, 15000);       /* reloj y cambio de día */
+      setInterval(loadSheet, 60000);    /* la hoja, en vivo cada minuto */
+      /* El clima: reintento cada minuto hasta que cargue y luego cada
+         30 minutos (antes, si la primera lectura fallaba, la temperatura
+         se quedaba en «--°» media hora). */
+      setInterval(function () {
+        if (!weather || Date.now() - weatherAt > 30 * 60000) loadWeather();
+      }, 60000);
+      window.addEventListener("online", function () { loadSheet(); loadWeather(); });
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden && (!weather || Date.now() - weatherAt > 30 * 60000)) loadWeather();
+      });
+    </script>
+  </body>
+</html>
