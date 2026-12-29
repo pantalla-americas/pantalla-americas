@@ -335,7 +335,7 @@
         "Excepciones": [["desde", ["desde", "fecha"]], ["hasta", ["hasta"]], ["tipo", ["tipo"]], ["notas", ["notas", "nota"]]]
       };
 
-      var INICIALES={"Luis Fernando":"LFGC","Jaime":"JNG","Charal":"CJUM","Teo":"TRCh","Patxi":"PEE","Don Jorge":"JQM","Don Miguel":"MMO","Don Mario":"MBM","P. Leo":"LBG","P. Mauricio":"MLR","Leo":"LBG","Mauricio":"MLR"};
+      var INICIALES={"Luis Fernando":"LFGC","Jaime":"JNG","Charal":"CJUM","Teo":"TRC","Patxi":"PEE","Don Jorge":"JQM","Don Miguel":"MMO","Don Mario":"MBM","P. Leo":"LBG","P. Mauricio":"MLR","Leo":"LBG","Mauricio":"MLR"};
       function aIniciales(txt){ if(!txt) return txt; var out=String(txt); Object.keys(INICIALES).sort(function(a,b){return b.length-a.length}).forEach(function(n){ out=out.split(n).join(INICIALES[n]); }); return out; }
 var DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
       var MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
