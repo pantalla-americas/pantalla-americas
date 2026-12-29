@@ -998,7 +998,7 @@
           pie.appendChild(span("cu", "🎂 " + cumple.map(function (c) {
             return c.esHoy
               ? "Hoy cumpleaños: " + c.nombre + (c.cumple != null ? ", cumple " + c.cumple : "")
-              : c.nombre + " · " + c.dia + " " + c.mes + (c.cumple != null ? " · cumple " + c.cumple : "");
+              : "Próximo cumpleaños: " + c.nombre + " · " + c.dia + " " + c.mes + (c.cumple != null ? " · cumple " + c.cumple : "");
           }).join("  ·  ")));
         }
 
