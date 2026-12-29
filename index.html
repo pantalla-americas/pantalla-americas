@@ -48,8 +48,8 @@
         padding: 18px;
         display: grid;
         grid-template-columns: repeat(4, 1fr);
-        grid-template-rows: 128px 1fr 100px 1fr auto auto;
-        gap: 14px;
+        grid-template-rows: 112px 1fr auto auto auto;
+        gap: 12px;
         position: relative;
         height: 100dvh;
         overflow: hidden;
@@ -60,13 +60,13 @@
       .clk .fe { font-size: 26px; line-height: 1.3; min-width: 0; }
       .clk .fe small { display: block; font-size: 17px; color: #9fb0c2; margin-top: 4px; white-space: nowrap; }
       .clk .fe small .exc { color: #ffd54f; font-weight: 700; }
-      .clk b { font-size: 90px; line-height: 1; font-weight: 700; }
+      .clk b { font-size: 80px; line-height: 1; font-weight: 700; }
       .wx { grid-column: 3 / span 2; grid-row: 1; background: linear-gradient(135deg, #4fa3e0, #7cc4f0); color: #fff; flex-direction: row; align-items: center; gap: 20px; position: relative; }
-      .wx .ico { font-size: 64px; line-height: 1; }
-      .wx b { font-size: 72px; line-height: 1; }
+      .wx .ico { font-size: 56px; line-height: 1; }
+      .wx b { font-size: 64px; line-height: 1; }
       .wx .d { font-size: 22px; line-height: 1.5; white-space: nowrap; }
       .wx .lugar { font-size: 15px; opacity: .85; }
-      .mi { grid-column: 1 / span 2; grid-row: 2 / span 3; color: #fff; gap: 6px; }
+      .mi { grid-column: 1 / span 2; grid-row: 2 / span 2; color: #fff; gap: 6px; }
       .mi.si { background: #2e7d32; } .mi.no { background: #c62828; } .mi.na { background: #607080; }
       .mi .dia { align-self: flex-start; font-size: 21px; font-weight: 800; letter-spacing: 2px; padding: 4px 16px; border-radius: 999px; text-transform: uppercase; background: #ffd54f; color: #3a2a00; }
       .mi .y { font-size: 56px; font-weight: 800; line-height: 1.05; margin-top: 4px; white-space: nowrap; }
@@ -86,20 +86,35 @@
       .pill.fa { background: #ffd54f !important; color: #3d2c00; }
       .pill.rk { background: #1d2733 !important; color: #ffd54f; }
       .ep .nt { font-size: 25px; line-height: 1.25; opacity: .95; }
-      .tu { grid-column: 3; grid-row: 2; }
-      .tu .n { font-size: 42px; font-weight: 700; margin-top: 6px; line-height: 1.1; }
-      .tu .s { font-size: 23px; color: #6b7785; margin-top: 2px; }
-      .tu .m { font-size: 21px; color: #6b7785; margin-top: auto; line-height: 1.25; }
-      .slot { grid-column: 4; grid-row: 2; }
-      .vis .vn { font-size: 30px; font-weight: 700; line-height: 1.2; margin-top: 6px; overflow: hidden; }
-      .vis .vm { font-size: 21px; color: #6b7785; margin-top: auto; line-height: 1.3; }
-      .adm { grid-column: 3 / span 2; grid-row: 3; flex-direction: column; align-items: flex-start; gap: 4px; justify-content: center; padding: 8px 20px; }
-      .adm .h { font-size: 15px; }
-      .adm .lines { display: flex; flex-wrap: wrap; gap: 0 20px; font-size: 19px; line-height: 1.25; overflow: hidden; }
-      .av { grid-column: 3 / span 2; grid-row: 4; gap: 8px; }
+      /* Comidas ocupa el lugar de Visitantes, ampliada a la mitad derecha
+         para que quepan hoy y mañana con los nombres de cada comida. */
+      .com { grid-column: 3 / span 2; grid-row: 2; gap: 8px; }
+      .com-days { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; flex: 1; min-height: 0; }
+      .com-day { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+      .com-day .daylabel { font-size: 19px; font-weight: 800; padding-bottom: 6px; border-bottom: 3px solid #a5d6a7; margin-bottom: 6px; white-space: nowrap; }
+      .com-day .meals { display: flex; flex-direction: column; justify-content: space-evenly; flex: 1; gap: 8px; min-height: 0; overflow: hidden; }
+      .meal { font-size: 17px; line-height: 1.35; color: #37424e; overflow-wrap: break-word; }
+      .meal b { color: #1d2733; }
+      .meal .meta { color: #6b7785; font-weight: 600; white-space: nowrap; }
+      .meal .sinnombres { color: #9aa5b1; }
+      /* La letra se ajusta a cuántos nombres haya, para que no se corte nada */
+      .com.d-xl .meal { font-size: 19px; }
+      .com.d-l .meal { font-size: 17.5px; }
+      .com.d-m .meal { font-size: 16px; }
+      .com.d-s .meal { font-size: 14.5px; }
+      .com.d-xs .meal { font-size: 13.5px; }
+      .com.d-xs .daylabel { font-size: 17px; }
+      .tu { grid-column: 3; grid-row: 3; }
+      .tu .n { font-size: 38px; font-weight: 700; margin-top: 4px; line-height: 1.1; }
+      .tu .s { font-size: 21px; color: #6b7785; margin-top: 2px; }
+      .tu .m { font-size: 20px; color: #6b7785; margin-top: auto; line-height: 1.25; }
+      .av { grid-column: 4; grid-row: 3; gap: 6px; }
       .av .lista { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; overflow: hidden; }
-      .aviso { font-size: 25px; padding: 6px 12px; border-radius: 10px; background: #fff3cd; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-      .comida { font-size: 22px; padding: 6px 12px; border-radius: 10px; background: #e8f5e9; line-height: 1.25; }
+      .aviso { font-size: 22px; padding: 5px 10px; border-radius: 10px; background: #fff3cd; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      /* Administración va al pie de Avisos, para dar su espacio a Comidas */
+      .adm { margin-top: auto; padding-top: 8px; border-top: 1px solid #eef1f5; }
+      .adm .h { font-size: 13px; letter-spacing: 1.5px; }
+      .adm .lines { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 17px; line-height: 1.3; margin-top: 2px; overflow: hidden; }
       .vacio { font-size: 20px; color: #9aa5b1; margin-top: 6px; }
       .res { grid-column: 1 / span 4; flex-direction: row; align-items: center; gap: 18px; padding: 10px 20px; }
       .res .h { flex: none; }
@@ -116,7 +131,12 @@
 
       @media (max-width: 820px) {
         .board { height: auto; min-height: 100dvh; overflow: visible; grid-template-columns: 1fr; grid-template-rows: none; padding: 12px; gap: 12px; }
-        .clk, .wx, .mi, .tu, .slot, .adm, .av, .res, .board footer { grid-column: auto; grid-row: auto; }
+        .clk, .wx, .mi, .com, .tu, .av, .res, .board footer { grid-column: auto; grid-row: auto; }
+        .com-days { grid-template-columns: 1fr; gap: 0; }
+        .com-day .meals { justify-content: flex-start; overflow: visible; }
+        .com-day + .com-day { margin-top: 14px; padding-top: 12px; border-top: 1px solid #eef1f5; }
+        .board .com .meal { font-size: 16.5px; }
+        .com-day .daylabel { font-size: 18px; }
         .res { flex-direction: column; align-items: flex-start; gap: 4px; }
         .res .names { font-size: 19px; }
         .clk b { font-size: 60px; } .clk .fe { font-size: 20px; } .clk .fe small { white-space: normal; }
@@ -125,13 +145,13 @@
         .mi .d { font-size: 28px; white-space: normal; }
         .ep .cel { font-size: 26px; } .ep .meta { font-size: 18px; } .ep .nt { font-size: 19px; }
         .tu .n { font-size: 36px; }
-        .aviso { font-size: 19px; } .comida { font-size: 18px; }
+        .aviso { font-size: 19px; } .adm .lines { font-size: 16px; }
         .board footer { gap: 8px 16px; font-size: 16px; padding: 6px 0 calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
         .status { position: static; grid-column: auto; justify-self: start; }
       }
 
       /* TV: 960x540, sin scroll, dentro del overscan */
-      [data-hatch-target="tv"] .board { padding: 27px 48px; grid-template-rows: 84px 1fr 64px 1fr auto auto; gap: 10px; }
+      [data-hatch-target="tv"] .board { padding: 27px 48px; grid-template-rows: 72px 1fr auto auto auto; gap: 8px; }
       [data-hatch-target="tv"] .res { padding: 6px 16px; gap: 12px; }
       [data-hatch-target="tv"] .res .h { font-size: 12px; }
       [data-hatch-target="tv"] .res .names { font-size: 15px; line-height: 1.3; }
@@ -153,10 +173,16 @@
       [data-hatch-target="tv"] .tu .n { font-size: 24px; margin-top: 2px; }
       [data-hatch-target="tv"] .tu .s { font-size: 15px; line-height: 19px; }
       [data-hatch-target="tv"] .tu .m { font-size: 14px; line-height: 18px; }
-      [data-hatch-target="tv"] .vis .vn { font-size: 20px; }
-      [data-hatch-target="tv"] .vis .vm { font-size: 15px; line-height: 1.3; }
-      [data-hatch-target="tv"] .aviso { font-size: 17px; }
-      [data-hatch-target="tv"] .comida { font-size: 16px; }
+      [data-hatch-target="tv"] .com, [data-hatch-target="tv"] .av { padding: 10px 16px; }
+      [data-hatch-target="tv"] .com .h, [data-hatch-target="tv"] .av .h { font-size: 13px; }
+      [data-hatch-target="tv"] .com-days { gap: 16px; }
+      [data-hatch-target="tv"] .com-day .daylabel { font-size: 14px; padding-bottom: 4px; margin-bottom: 4px; }
+      [data-hatch-target="tv"] .board .com .meal { font-size: 12px; line-height: 1.3; }
+      [data-hatch-target="tv"] .com-day .meals { gap: 5px; }
+      [data-hatch-target="tv"] .aviso { font-size: 15px; padding: 4px 8px; }
+      [data-hatch-target="tv"] .adm { padding-top: 6px; }
+      [data-hatch-target="tv"] .adm .h { font-size: 11px; }
+      [data-hatch-target="tv"] .adm .lines { font-size: 13px; }
       [data-hatch-target="tv"] .board footer { font-size: 12px; gap: 2px 10px; justify-content: flex-start; text-align: left; padding: 0; min-height: 28px; }
       [data-hatch-target="tv"] .recbtn { width: 44px; height: 44px; min-height: 44px; font-size: 24px; }
       [data-hatch-target="tv"] .status { left: 48px; bottom: 27px; font-size: 13px; }
@@ -246,6 +272,11 @@
         </div>
       </div>
 
+      <div class="t com" id="com-tile">
+        <div class="h">Comidas</div>
+        <div class="com-days" id="com-days"></div>
+      </div>
+
       <div class="t tu">
         <div class="h">De turno hoy</div>
         <div class="n" id="tu-n">—</div>
@@ -253,20 +284,13 @@
         <div class="m" id="tu-m"></div>
       </div>
 
-      <div class="t slot vis">
-        <div class="h" id="vis-h">Visitantes</div>
-        <div class="vn" id="vis-n">—</div>
-        <div class="vm" id="vis-m"></div>
-      </div>
-
-      <div class="t adm">
-        <div class="h">Administración</div>
-        <div class="lines" id="adm-lines"></div>
-      </div>
-
       <div class="t av">
         <div class="h">Avisos</div>
         <div class="lista" id="av-lista"></div>
+        <div class="adm">
+          <div class="h">Administración</div>
+          <div class="lines" id="adm-lines"></div>
+        </div>
       </div>
 
       <div class="t res" id="res-tile" hidden>
@@ -284,7 +308,7 @@
          Cada pestaña se lee por gviz (JSONP), cada 60 segundos.
          Para actualizar la pantalla se edita la hoja; aquí no hay editor. */
       var SHEET_ID = "1up1lrNB8bYjNM3bbmGytfnCoGrckOfSEkXhRboL2xHc";
-      var TABS = ["Misa", "Comidas", "Horario", "Turnos", "Visitantes", "Avisos", "Cumpleaños", "Epacta", "Residentes", "Excepciones"];
+      var TABS = ["Misa", "Comidas", "Horario", "Turnos", "Avisos", "Cumpleaños", "Epacta", "Residentes", "Excepciones"];
 
       /* Columnas de cada pestaña: [clave interna, encabezados aceptados] */
       var COLS = {
@@ -294,7 +318,6 @@
         "Comidas": [["fecha", ["fecha"]], ["comida", ["comida"]], ["hora", ["hora"]], ["lugar", ["lugar"]], ["notas", ["notas", "nota"]]],
         "Horario": [["actividad", ["actividad"]], ["dias", ["dias"]], ["inicio", ["hora inicio", "inicio"]], ["fin", ["hora fin", "fin"]]],
         "Turnos": [["dia", ["dia"]], ["titular", ["titular"]], ["suplente", ["suplente"]]],
-        "Visitantes": [["fecha", ["fecha"]], ["nombre", ["nombre"]], ["hora", ["hora"]], ["comida", ["comida"]], ["notas", ["notas", "nota"]]],
         "Avisos": [["fecha", ["fecha"]], ["aviso", ["aviso"]], ["notas", ["notas", "nota"]]],
         "Cumpleaños": [["nombre", ["nombre"]], ["fecha", ["fecha"]], ["ano", ["ano", "ano de nacimiento"]]],
         "Epacta": [["fecha", ["fecha"]], ["celebracion", ["celebracion"]], ["color", ["color"]],
@@ -906,32 +929,69 @@
         show("tu-s", !!(turnoHoy && turnoHoy.suplente));
         setText("tu-m", turnoMan ? "Mañana: " + turnoMan.titular + (turnoMan.suplente ? "/" + turnoMan.suplente : "") : "");
 
-        /* Visitantes: hoy; si no hay, el próximo que venga */
-        var visitas = tab("Visitantes").filter(function (r) { return r.nombre && parseYMD(r.fecha); })
-          .sort(function (a, b) { return parseYMD(a.fecha) < parseYMD(b.fecha) ? -1 : 1; });
-        var visitasHoy = visitas.filter(function (r) { return parseYMD(r.fecha) === now.ymd; });
-        var proximas = visitas.filter(function (r) { return parseYMD(r.fecha) > now.ymd; });
-        var mostrarVis = visitasHoy.length ? visitasHoy : proximas.slice(0, 1);
-        var visTitulo = "Visitantes";
-        if (!visitasHoy.length && mostrarVis.length) {
-          var f = parseYMD(mostrarVis[0].fecha);
-          visTitulo = f === ymdOf(manana)
-            ? "Visitantes mañana"
-            : "Visitantes · " + Number(f.slice(8, 10)) + " " + (MESES[Number(f.slice(5, 7)) - 1] || "").slice(0, 3);
-        }
-        setText("vis-h", visTitulo);
-        var visN = $("vis-n");
-        if (mostrarVis.length) {
-          visN.style.color = "";
-          visN.textContent = mostrarVis.map(function (r) { return r.nombre; }).join(" · ");
-          setText("vis-m", mostrarVis.map(function (r) {
-            return [r.hora, r.comida, r.notas].filter(Boolean).join(" · ");
-          }).filter(Boolean).join("  ·  "));
-        } else {
-          visN.style.color = "#9aa5b1";
-          visN.textContent = "—";
-          setText("vis-m", cargando ? (sheetError ? "Sin datos de la hoja" : "") : "Sin visitas hoy");
-        }
+        /* Comidas de hoy y mañana, en el lugar de Visitantes (casi no hay).
+           Filas de la hoja: Fecha | Comida («Desayuno (9)») | Hora | Lugar |
+           Notas (los nombres de los comensales). */
+        var ordenComida = function (r) {
+          var c = sinAcentos(r.comida);
+          if (c.indexOf("desayuno") === 0) return 0;
+          if (c.indexOf("comida") === 0) return 1;
+          if (c.indexOf("cena") === 0) return 2;
+          return 3;
+        };
+        var comidasDe = function (ymd) {
+          return tab("Comidas").filter(function (r) {
+            return parseYMD(r.fecha) === ymd && (r.comida || r.hora || r.lugar || r.notas);
+          }).sort(function (a, b) {
+            return ordenComida(a) - ordenComida(b) || mins(a.hora) - mins(b.hora);
+          });
+        };
+        var comDays = $("com-days");
+        clear(comDays);
+        var maxChars = 0;
+        [{ etiqueta: "Hoy", date: now.date }, { etiqueta: "Mañana", date: manana }].forEach(function (dia) {
+          var col = div("com-day");
+          col.appendChild(div("daylabel",
+            dia.etiqueta + " · " + DIAS[dia.date.getDay()] + " " + dia.date.getDate()));
+          var meals = div("meals");
+          var filas = data ? comidasDe(ymdOf(dia.date)) : [];
+          var chars = 0;
+          if (filas.length) {
+            filas.forEach(function (r) {
+              var nombres = esc(r.notas).replace(/\s*\n\s*/g, ", ").replace(/\s+/g, " ");
+              var etiqueta = esc(r.comida) || "Comida";
+              if (!/\(\d+\)\s*$/.test(etiqueta) && nombres) {
+                var total = nombres.split(/[,;·]/).filter(function (x) { return esc(x); }).length;
+                if (total > 0) etiqueta += " (" + total + ")";
+              }
+              var meta = [r.hora ? horaCorta(r.hora) : "", esc(r.lugar)].filter(Boolean).join(" · ");
+              var meal = div("meal");
+              var bold = document.createElement("b");
+              bold.textContent = etiqueta;
+              meal.appendChild(bold);
+              if (meta) meal.appendChild(span("meta", " · " + meta));
+              if (nombres) {
+                meal.appendChild(document.createTextNode(": " + nombres));
+              } else {
+                meal.appendChild(span("sinnombres", " · sin nombres anotados"));
+              }
+              chars += etiqueta.length + meta.length + nombres.length;
+              meals.appendChild(meal);
+            });
+          } else {
+            meals.appendChild(div("vacio", cargando
+              ? (sheetError ? "Sin datos de la hoja" : "Cargando…")
+              : "Sin comidas anotadas"));
+          }
+          if (chars > maxChars) maxChars = chars;
+          col.appendChild(meals);
+          comDays.appendChild(col);
+        });
+        /* Letra según cuántos nombres haya que mostrar */
+        $("com-tile").className = "t com " + (maxChars <= 210 ? "d-xl"
+          : maxChars <= 300 ? "d-l"
+          : maxChars <= 390 ? "d-m"
+          : maxChars <= 480 ? "d-s" : "d-xs");
 
         /* Administración */
         var adm = $("adm-lines");
@@ -945,22 +1005,13 @@
           adm.appendChild(nada);
         }
 
-        /* Avisos de hoy + comidas de hoy/mañana si hay filas */
+        /* Avisos de hoy (las comidas van en su propia tarjeta) */
         var lista = $("av-lista");
         clear(lista);
         var avisos = tab("Avisos").filter(function (r) { return r.aviso && parseYMD(r.fecha) === now.ymd; });
         avisos.forEach(function (r) {
           lista.appendChild(div("aviso", r.aviso + (r.notas ? " · " + r.notas : "")));
         });
-        tab("Comidas").filter(function (r) {
-          var f = parseYMD(r.fecha);
-          return (f === now.ymd || f === ymdOf(manana)) && (r.comida || r.hora || r.lugar || r.notas);
-        }).sort(function (a, b) { return parseYMD(a.fecha) < parseYMD(b.fecha) ? -1 : 1; })
-          .forEach(function (r) {
-            var cuando = parseYMD(r.fecha) === now.ymd ? "Hoy" : "Mañana";
-            var partes = [r.comida, r.hora, r.lugar, r.notas].filter(Boolean).join(" · ");
-            lista.appendChild(div("comida", "🍽 " + cuando + (partes ? ": " + partes : "")));
-          });
         if (!lista.childNodes.length) {
           lista.appendChild(div("vacio", cargando
             ? (sheetError ? "Sin conexión" : "Cargando…")
@@ -995,10 +1046,11 @@
         }
         var cumple = data ? proximoCumple(now) : [];
         if (cumple.length) {
-          pie.appendChild(span("cu", "🎂 " + cumple.map(function (c) {
+          var leyendaCumple = cumple[0].esHoy ? "Hoy cumpleaños: " : "Próximo cumpleaños: ";
+          pie.appendChild(span("cu", "🎂 " + leyendaCumple + cumple.map(function (c) {
             return c.esHoy
-              ? "Hoy cumpleaños: " + c.nombre + (c.cumple != null ? ", cumple " + c.cumple : "")
-              : "Próximo cumpleaños: " + c.nombre + " · " + c.dia + " " + c.mes + (c.cumple != null ? " · cumple " + c.cumple : "");
+              ? c.nombre + (c.cumple != null ? ", cumple " + c.cumple : "")
+              : c.nombre + " · " + c.dia + " " + c.mes + (c.cumple != null ? " · cumple " + c.cumple : "");
           }).join("  ·  ")));
         }
 
