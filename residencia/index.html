@@ -442,14 +442,14 @@
           };
           script.onerror = function () { cleanup(); reject(new Error(tab + " no cargó")); };
           script.src = "https://docs.google.com/spreadsheets/d/" + SHEET_ID +
-            "/gviz/tq?tqx=out:json;responseHandler:" + cb +
+            "/gviz/tq?tqx=out:json;responseHandler:" + cb + "&headers=1" +
             "&sheet=" + encodeURIComponent(tab) + "&_=" + Date.now();
           document.head.appendChild(script);
         });
       }
       function fetchTabCSV(tab) {
         var url = "https://docs.google.com/spreadsheets/d/" + SHEET_ID +
-          "/gviz/tq?tqx=out:csv&sheet=" + encodeURIComponent(tab) + "&_=" + Date.now();
+          "/gviz/tq?tqx=out:csv&headers=1&sheet=" + encodeURIComponent(tab) + "&_=" + Date.now();
         return fetch(url, { cache: "no-store" }).then(function (res) {
           if (!res.ok) throw new Error(tab + " HTTP " + res.status);
           return res.text();
