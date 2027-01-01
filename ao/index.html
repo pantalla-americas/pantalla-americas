@@ -19,7 +19,8 @@
         document.head.prepend(style);
       }
     })();
-  </script>
+  
+</script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light" />
@@ -234,6 +235,15 @@
       html[data-hatch-size="watch"] .widget .wvalue.alert,
       html[data-hatch-size="watch_round"] .widget .wvalue.alert { color: #ef5350; }
     .t.tu{display:none!important}
+
+      .mesbtn{position:fixed;right:14px;bottom:14px;z-index:40;background:#7a4a21;color:#fff;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.3);cursor:pointer}
+      .mesoverlay{position:fixed;inset:0;z-index:50;background:#fff8ec;color:#3b2a18;overflow:auto;padding:18px}
+      .mesoverlay h2{margin:0 0 4px;font-size:1.5rem}
+      .mesoverlay .cerrar{position:sticky;top:0;float:right;background:#7a4a21;color:#fff;border:0;border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+      .mesdia{border-top:1px solid #e3d3b8;padding:10px 2px}
+      .mesdia.hoy{background:#fdf0d5}
+      .mesdia b.fecha{text-transform:capitalize}
+      .mesdia div{margin:2px 0}
 </style>
   <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Américas AO"><link rel="apple-touch-icon" href="icon-192.png"></head>
   <body>
@@ -244,6 +254,8 @@
       <div class="wrows" id="w-rows"></div>
     </section>
 
+    <button type="button" class="mesbtn" id="mesbtn">Ver el mes</button>
+    <section class="mesoverlay" id="mesoverlay" hidden><button type="button" class="cerrar" id="mescerrar">Cerrar</button><h2 id="mestitulo"></h2><div id="meslista"></div></section>
     <main class="board" id="board">
       <div class="t clk">
         <div class="fe">
@@ -1157,6 +1169,32 @@ var DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "s�
       document.addEventListener("visibilitychange", function () {
         if (!document.hidden && (!weather || Date.now() - weatherAt > 30 * 60000)) loadWeather();
       });
+    
+      /* ---------- Vista del mes ---------- */
+      function turnoDe(dia){ var nombre=sinAcentos(DIAS[dia.getDay()]); return tab("Turnos").filter(function(r){return sinAcentos(r.dia)===nombre;})[0]; }
+      function renderMes(){
+        var now=houseNow(); var y=now.date.getFullYear(), mo=now.date.getMonth();
+        var ultimo=new Date(y,mo+1,0).getDate();
+        document.getElementById("mestitulo").textContent=cap(MESES[mo])+" "+y;
+        var lista=document.getElementById("meslista"); lista.innerHTML="";
+        for(var d=1;d<=ultimo;d++){
+          var dia=new Date(y,mo,d), ymd=ymdOf(dia);
+          var box=document.createElement("div"); box.className="mesdia"+(ymd===now.ymd?" hoy":"");
+          var misa=onDate("Misa",ymd); var estado=misaEstado(misa);
+          var misaTxt=!misa?"Misa: sin datos":estado==="si"?("Misa "+(misa.hora||"")+(misa.celebrante?" · "+misa.celebrante:"")+(misa.notas?" · "+misa.notas:"")):"No hay misa"+(misa.notas?" · "+misa.notas:"");
+          var bend=bendicionTexto(misa); if(bend) misaTxt+=" · "+bend;
+          var comidas=tab("Comidas").filter(function(r){return parseYMD(r.fecha)===ymd;});
+          var comTxt=comidas.length?comidas.map(function(r){return r.comida+(r.notas?": "+aIniciales(r.notas):"");}).join(" · "):"Comidas: aún sin datos";
+          var turno="";
+          box.innerHTML="<b class='fecha'>"+DIAS[dia.getDay()]+" "+d+"</b><div></div><div></div>"+(turno?"<div></div>":"");
+          box.children[1].textContent=misaTxt;
+          box.children[2].textContent=comTxt;
+          if(turno) box.children[3].textContent=turno;
+          lista.appendChild(box);
+        }
+      }
+      document.getElementById("mesbtn").addEventListener("click",function(){renderMes();document.getElementById("mesoverlay").hidden=false;});
+      document.getElementById("mescerrar").addEventListener("click",function(){document.getElementById("mesoverlay").hidden=true;});
     </script>
   </body>
 </html>
