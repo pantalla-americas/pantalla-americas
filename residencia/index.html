@@ -1179,7 +1179,7 @@
           var dia=new Date(y,mo,d), ymd=ymdOf(dia);
           var box=document.createElement("div"); box.className="mesdia"+(ymd===now.ymd?" hoy":"");
           var misa=onDate("Misa",ymd); var estado=misaEstado(misa);
-          var misaTxt=!misa?"Misa: sin datos":estado==="si"?("Misa "+(misa.hora||"")+(misa.celebrante?" · "+misa.celebrante:"")+(misa.notas?" · "+misa.notas:"")):"No hay misa"+(misa.notas?" · "+misa.notas:"");
+          var misaTxt=!misa?"Misa: sin datos":estado==="si"?("Misa "+(misa.hora||"")+(misa.celebrante?" · "+misa.celebrante:"")+(misa.notas?" · "+misa.notas:"")):"No hay misa"+(misa.notas&&sinAcentos(misa.notas).indexOf("no hay misa")<0?" · "+misa.notas:"");
           var bend=bendicionTexto(misa); if(bend) misaTxt+=" · "+bend;
           var comidas=tab("Comidas").filter(function(r){return parseYMD(r.fecha)===ymd;});
           var cumple=tab("Cumpleaños").filter(function(r){return parseCumpleMD(r.fecha).md===ymd.slice(5);}).map(function(r){var ano=Number(r.ano||parseCumpleMD(r.fecha).ano)||0;return (function(x){return x})(r.nombre)+(ano?" (cumple "+(y-ano)+")":"");}).join(", ");
