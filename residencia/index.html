@@ -1182,15 +1182,18 @@
           var misaTxt=!misa?"Misa: sin datos":estado==="si"?("Misa "+(misa.hora||"")+(misa.celebrante?" · "+misa.celebrante:"")+(misa.notas?" · "+misa.notas:"")):"No hay misa"+(misa.notas?" · "+misa.notas:"");
           var bend=bendicionTexto(misa); if(bend) misaTxt+=" · "+bend;
           var comidas=tab("Comidas").filter(function(r){return parseYMD(r.fecha)===ymd;});
+          var cumple=tab("Cumpleaños").filter(function(r){return parseCumpleMD(r.fecha).md===ymd.slice(5);}).map(function(r){var ano=Number(r.ano||parseCumpleMD(r.fecha).ano)||0;return (function(x){return x})(r.nombre)+(ano?" (cumple "+(y-ano)+")":"");}).join(", ");
           var turno=(function(){var tr=turnoDe(dia);return tr?("Turno: "+tr.titular+(tr.suplente?" / "+tr.suplente:"")):"";})();
           var html="<b class='fecha'>"+DIAS[dia.getDay()]+" "+d+"</b><div class='linea'></div>";
           if(comidas.length){ comidas.forEach(function(){ html+="<div class='linea'></div>"; }); }
           else { html+="<div class='linea'></div>"; }
+          if(cumple) html+="<div class='linea'></div>";
           if(turno) html+="<div class='linea'></div>";
           box.innerHTML=html;
           box.children[1].textContent=misaTxt;
           if(comidas.length){ comidas.forEach(function(r,i){ var et=document.createElement("span"); et.className="et"; et.textContent=r.comida+": "; box.children[2+i].appendChild(et); box.children[2+i].appendChild(document.createTextNode(r.notas?(function(x){return x})(r.notas):"")); }); }
           else { box.children[2].textContent="Comidas: aún sin datos"; }
+          if(cumple){ var cel=box.children[box.children.length-(turno?2:1)]; var cet=document.createElement("span"); cet.className="et"; cet.textContent="Cumpleaños: "; cel.appendChild(cet); cel.appendChild(document.createTextNode(cumple)); }
           if(turno) box.children[box.children.length-1].textContent=turno;
           lista.appendChild(box);
         }
